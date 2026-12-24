@@ -1,8 +1,8 @@
 {
-  "name": "attrition-leaderboard",
+  "name": "attrition",
   "version": "1.0.0",
-  "description": "Game server and shared leaderboard for ATTRITION - Air Combat",
-  "type": "commonjs",
+  "private": true,
+  "description": "ATTRITION — air combat game with a shared Ace Board leaderboard",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -12,6 +12,5 @@
   },
   "dependencies": {
     "express": "^4.21.2"
-  },
-  "license": "MIT"
+  }
 }
