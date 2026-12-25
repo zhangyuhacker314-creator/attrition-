@@ -14,7 +14,11 @@
 
      POST /api/score        "Here is my score, please save it."
      GET  /api/leaderboard  "Who are the best pilots right now?"
-                            (?class=plane, tank or ship for one board)
+                            (?class=plane, tank, ship or pvp for one board)
+
+     3. It runs PvP. Two to six players join a room with a code and
+        keep a live line open (a "WebSocket") at  /pvp . This file is
+        the referee: it decides who got hit, who is down and who won.
 
    Scores live in a file called scores.json. Simple and no database
    needed. See README.md for how to keep that file safe on Render.
@@ -23,6 +27,13 @@
 const express = require('express');
 const fs      = require('fs');
 const path    = require('path');
+const http    = require('http');
+
+/* PvP needs the "ws" add-on from package.json. If it is missing, the rest
+   of the game still works. */
+let WebSocketServer = null;
+try { ({ WebSocketServer } = require('ws')); }
+catch (e) { console.warn('PvP is off: add "ws" to package.json and run npm install.'); }
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -221,6 +232,7 @@ app.post('/api/score', rateLimit, (req, res) => {
     sorties:    Math.max(old.sorties    || 0, all.reduce((n, r) => n + r.sorties, 0)),
     wave:       Math.max(old.wave       || 0, ...all.map(r => r.wave)),
     classes,
+    pf:         old.pf,              // PvP wins, written only by the referee below
     updated:    Date.now(),
   };
 
@@ -240,6 +252,12 @@ app.post('/api/score', rateLimit, (req, res) => {
 /* which = 'plane', 'tank' or 'ship' for one board, anything else for overall */
 function rankedBoard(which) {
   let list = Object.values(scores);
+  /* PvP board: most wins first. best = wins, wave = fights, totalKills = knock-outs */
+  if (which === 'pvp') {
+    return list.filter(e => e.pf && e.pf.fights > 0)
+      .map(e => ({ username: e.username, updated: e.updated, best: e.pf.wins, wave: e.pf.fights, totalKills: e.pf.kos }))
+      .sort((a, b) => b.best - a.best || a.wave - b.wave || b.totalKills - a.totalKills);
+  }
   if (CLASSES.includes(which)) {
     list = list
       .map(e => ({ ...classRecord(e, which), username: e.username, updated: e.updated }))
@@ -255,7 +273,7 @@ function rankedBoard(which) {
 
 app.get('/api/leaderboard', (req, res) => {
   const limit = Math.max(1, Math.min(TOP_N, Number(req.query.limit) || 20));
-  const which = CLASSES.includes(req.query.class) ? req.query.class : 'all';
+  const which = (CLASSES.includes(req.query.class) || req.query.class === 'pvp') ? req.query.class : 'all';
   const board = rankedBoard(which);
 
   const top = board.slice(0, limit).map((e, i) => ({
@@ -292,7 +310,7 @@ app.get('/api/leaderboard', (req, res) => {
 /* A tiny "are you awake?" endpoint. The game pings this first so it can
    warn you while a sleeping free Render server wakes up. */
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, pilots: Object.keys(scores).length, uptime: Math.round(process.uptime()) });
+  res.json({ ok: true, pilots: Object.keys(scores).length, pvp: !!WebSocketServer, uptime: Math.round(process.uptime()) });
 });
 
 /* ============================================================
@@ -314,7 +332,332 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
+const server = http.createServer(app);
+
+/* ============================================================
+   PvP — PLAYER FIGHTS
+   PFmain : 1 against 1, your own vehicle and weapons
+   PFteam : 1 to 3 on each side
+   PFwar  : 1 against 1, both are flagships and call in AI units
+
+   Each player's own computer moves their vehicle. This server passes
+   those positions on, and keeps the numbers that matter (health,
+   score, war points) so nobody can just say "I won".
+   ============================================================ */
+const MODES = {
+  main: { side: 1, first: 3, hpMul: 1 },
+  team: { side: 3, first: 5, hpMul: 1 },
+  war:  { side: 1, first: 1, hpMul: 3 },
+};
+const FIRSTS       = [1, 3, 5, 10];
+const RESPAWN_MS   = 4000;
+const SHIELD_MS    = 3000;         // nobody can hurt you just after you come back
+const FIGHT_MS     = 12 * 60000;   // a fight never lasts longer than this
+const WAR_POINTS   = { start: 120, perSec: 5, max: 240 };
+const WAR_UNITS    = { plane: { cost: 40, hp: 120 }, tank: { cost: 55, hp: 260 }, ship: { cost: 80, hp: 420 } };
+const WAR_UNIT_MAX = 8;
+const MAX_ROOMS    = 200;
+
+/* Where fights happen: [x, z] on the map, picked to suit who is playing. */
+const FIELDS = {
+  air:   [[-600, 400], [2400, 1600], [-1500, -2600], [600, -2200]],
+  land:  [[4000, 1800], [-1850, -950], [250, -50], [1300, 1000]],
+  sea:   [[-2600, 4000], [-3600, 3600], [-1800, 4600]],
+  coast: [[-1700, 2950], [-3800, 2350], [-200, 4600]],
+};
+
+const rooms = new Map();
+const pick  = list => list[Math.floor(Math.random() * list.length)];
+const num   = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; };
+const word  = v => (typeof v === 'string' && /^[a-z0-9_]{1,14}$/i.test(v) ? v : null);
+const send  = (p, msg) => { if (p.ws.readyState === 1) p.ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); };
+const toAll = (room, msg, except) => { const text = JSON.stringify(msg); for (const p of room.players) if (p !== except) send(p, text); };
+
+/* Codes skip letters that look alike (I, L, O, 0, 1) and vowels, so they
+   are easy to read out and never spell a word. */
+function newCode() {
+  const abc = 'BCDFGHJKMNPQRSTVWXZ23456789';
+  for (let t = 0; t < 50; t++) {
+    let c = '';
+    for (let i = 0; i < 4; i++) c += abc[Math.floor(Math.random() * abc.length)];
+    if (!rooms.has(c)) return c;
+  }
+  return null;
+}
+
+/* What a player brings: vehicle, health and weapon names. */
+function readKit(k) {
+  k = k && typeof k === 'object' ? k : {};
+  return {
+    cls: CLASSES.includes(k.cls) ? k.cls : 'plane',
+    veh: word(k.veh) || 'kestrel',
+    hp:  Math.round(num(k.hp, 60, 3500)),
+    wp:  (Array.isArray(k.wp) ? k.wp : []).map(word).filter(Boolean).slice(0, 10),
+  };
+}
+
+const roomView = room => ({
+  t: 'room', code: room.code, mode: room.mode, first: room.first, state: room.state, host: room.host.id,
+  players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, ready: p.ready, ...p.kit })),
+});
+const teamCount = (room, t) => room.players.filter(p => p.team === t).length;
+
+function leaveRoom(p, why) {
+  const room = p.room;
+  if (!room) return;
+  p.room = null;
+  room.players = room.players.filter(q => q !== p);
+  if (!room.players.length) { endTimers(room); rooms.delete(room.code); return; }
+  if (room.host === p) room.host = room.players[0];
+  if (room.state === 'fight') {
+    for (const [id, u] of room.units) if (u.owner === p.id) room.units.delete(id);
+    toAll(room, { t: 'gone', id: p.id, name: p.name });
+    const left = [0, 1].filter(t => teamCount(room, t) > 0);
+    if (left.length < 2) finish(room, left[0], why || 'left');
+  }
+  toAll(room, roomView(room));
+}
+
+function joinRoom(p, room) {
+  leaveRoom(p);
+  p.room  = room;
+  p.ready = false;
+  p.team  = teamCount(room, 0) <= teamCount(room, 1) ? 0 : 1;
+  room.players.push(p);
+  toAll(room, roomView(room));
+}
+
+function endTimers(room) { clearTimeout(room.clock); for (const t of room.waits) clearTimeout(t); room.waits = []; }
+
+function startFight(room) {
+  const M = MODES[room.mode], kinds = new Set(room.players.map(p => p.kit.cls));
+  const field = room.mode === 'war' || (kinds.has('ship') && kinds.size > 1) ? 'coast'
+              : kinds.has('ship') ? 'sea' : kinds.has('tank') ? 'land' : 'air';
+  room.state = 'fight';
+  room.decided = false;
+  room.score = [0, 0];
+  room.units = new Map();
+  room.nextUnit = 1e9;              // far above any player's number
+  room.began = Date.now();
+  room.waits = [];
+  for (const p of room.players) {
+    p.hpMax = Math.round(p.kit.hp * M.hpMul);
+    p.hp    = p.hpMax;
+    p.down  = false;
+    p.safeTill = Date.now() + 6000;
+    p.kos = 0; p.downs = 0; p.dealt = 0;
+    p.points = WAR_POINTS.start; p.pointsAt = Date.now() + 4000;
+    p.budget = 4000; p.budgetAt = Date.now();
+  }
+  toAll(room, {
+    t: 'start', mode: room.mode, first: room.first, home: pick(FIELDS[field]), field, spin: Math.random() * 6.283,
+    players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, hpMax: p.hpMax, ...p.kit })),
+  });
+  room.clock = setTimeout(() => {
+    const [a, b] = room.score;
+    finish(room, a === b ? -1 : a > b ? 0 : 1, 'time');
+  }, FIGHT_MS);
+}
+
+function finish(room, winner, why) {
+  if (room.state !== 'fight') return;
+  room.state = 'lobby';
+  endTimers(room);
+  const secs = Math.round((Date.now() - room.began) / 1000);
+  for (const p of room.players) {
+    p.ready = false;
+    /* A fight only counts on the Ace Board if something really happened. */
+    if (winner !== undefined && (secs > 20 || p.kos || p.downs)) {
+      const key = p.name.toLowerCase();
+      const rec = scores[key] || (scores[key] = { username: p.name, best: 0, totalKills: 0, sorties: 0, wave: 0, updated: Date.now() });
+      rec.pf = rec.pf || { wins: 0, fights: 0, kos: 0 };
+      rec.pf.fights++;
+      rec.pf.kos += p.kos;
+      if (p.team === winner) rec.pf.wins++;
+      scheduleSave();
+    }
+  }
+  toAll(room, {
+    t: 'over', winner: winner === undefined ? -1 : winner, why, secs, score: room.score,
+    players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, kos: p.kos, downs: p.downs, dealt: Math.round(p.dealt) })),
+  });
+  toAll(room, roomView(room));
+}
+
+/* Somebody ran out of health, or flew into a hill (by = null). */
+function knockOut(room, p, by, why) {
+  if (p.down || room.state !== 'fight' || room.decided) return;
+  p.down = true; p.hp = 0; p.downs++;
+  if (by && by !== p) by.kos++;
+  const other = 1 - p.team;
+  room.score[other]++;
+  toAll(room, { t: 'down', id: p.id, by: by ? by.id : 0, why: word(why) || 'shot', score: room.score });
+  if (room.score[other] >= room.first) {
+    room.decided = true;               // nothing after the winning knock-out counts
+    room.waits.push(setTimeout(() => finish(room, other, 'score'), 2600));
+    return;
+  }
+  room.waits.push(setTimeout(() => {
+    if (room.state !== 'fight' || p.room !== room) return;
+    p.down = false; p.hp = p.hpMax; p.safeTill = Date.now() + SHIELD_MS;
+    toAll(room, { t: 'up', id: p.id, hp: p.hp, safe: SHIELD_MS });
+  }, RESPAWN_MS));
+}
+
+/* A shooter says "I hit them for this much". We check it is possible. */
+function takeHits(room, p, hits) {
+  if (!Array.isArray(hits) || room.decided) return;
+  const now = Date.now();
+  p.budget   = Math.min(6000, p.budget + (now - p.budgetAt) * 2.5);    // the most damage anyone could do over time
+  p.budgetAt = now;
+  for (const h of hits.slice(0, 24)) {
+    if (!Array.isArray(h)) continue;
+    const dmg = num(h[1], 0, 3000);
+    if (dmg <= 0 || dmg > p.budget) continue;
+    const id = Number(h[0]), foe = room.players.find(q => q.id === id);
+    if (foe) {
+      if (foe.team === p.team || foe.down || now < foe.safeTill) continue;
+      p.budget -= dmg; p.dealt += Math.min(dmg, foe.hp);
+      foe.hp = Math.max(0, foe.hp - dmg);
+      toAll(room, { t: 'hp', id, hp: Math.round(foe.hp), by: p.id });
+      if (foe.hp <= 0) knockOut(room, foe, p, 'shot');
+    } else {
+      const u = room.units.get(id);
+      if (!u || u.team === p.team) continue;
+      p.budget -= dmg;
+      u.hp = Math.max(0, u.hp - dmg);
+      if (u.hp <= 0) { room.units.delete(id); p.points = Math.min(WAR_POINTS.max, warPoints(p) + 10); toAll(room, { t: 'udown', id, by: p.id }); send(p, { t: 'pts', n: p.points }); }
+      else toAll(room, { t: 'hp', id, hp: Math.round(u.hp), by: p.id });
+    }
+  }
+}
+function warPoints(p) {
+  const now = Date.now();
+  if (now > p.pointsAt) { p.points = Math.min(WAR_POINTS.max, p.points + (now - p.pointsAt) / 1000 * WAR_POINTS.perSec); p.pointsAt = now; }
+  return p.points;
+}
+
+/* Only plain numbers get passed on to other players. */
+const numbers = (list, max) => Array.isArray(list) && list.length <= max && list.every(v => typeof v === 'number' && Number.isFinite(v));
+
+const HANDLERS = {
+  make(p, m) {
+    if (!MODES[m.mode]) return;
+    if (rooms.size >= MAX_ROOMS) return send(p, { t: 'err', m: 'All rooms are full right now. Try again in a bit.' });
+    const code = newCode();
+    if (!code) return;
+    const room = { code, mode: m.mode, first: MODES[m.mode].first, state: 'lobby', players: [], host: p, units: new Map(), waits: [], score: [0, 0] };
+    p.kit = readKit(m.kit);
+    rooms.set(code, room);
+    joinRoom(p, room);
+  },
+  join(p, m) {
+    const now = Date.now();
+    p.tries = (p.tries || []).filter(t => now - t < 60000);
+    if (p.tries.length >= 15) return send(p, { t: 'err', m: 'Too many tries. Wait a minute.' });
+    p.tries.push(now);
+    const room = rooms.get(String(m.code || '').toUpperCase().trim());
+    if (!room) return send(p, { t: 'err', m: 'No room has that code. Check it with your friend.' });
+    if (room === p.room) return;
+    if (room.state !== 'lobby') return send(p, { t: 'err', m: 'That fight has already started. Join when it ends.' });
+    if (room.players.length >= MODES[room.mode].side * 2) return send(p, { t: 'err', m: 'That room is full.' });
+    p.kit = readKit(m.kit);
+    joinRoom(p, room);
+  },
+  kit(p, m)   { if (p.room && p.room.state === 'lobby') { p.kit = readKit(m.kit); toAll(p.room, roomView(p.room)); } },
+  ready(p, m) { if (p.room && p.room.state === 'lobby') { p.ready = !!m.on; toAll(p.room, roomView(p.room)); } },
+  leave(p)    { leaveRoom(p); send(p, { t: 'left' }); },
+  /* players pick their own side; whoever made the room can move anyone */
+  team(p, m) {
+    const room = p.room;
+    if (!room || room.state !== 'lobby') return;
+    const who = m.id && room.host === p ? room.players.find(q => q.id === m.id) : p;
+    const to = m.team ? 1 : 0;
+    if (!who || who.team === to) return;
+    if (teamCount(room, to) >= MODES[room.mode].side) {
+      if (MODES[room.mode].side > 1) return send(p, { t: 'err', m: 'That side is full. The most on one side is 3.' });
+      for (const q of room.players) if (q.team === to) q.team = 1 - to;         // 1 against 1: swap
+    }
+    who.team = to;
+    toAll(room, roomView(room));
+  },
+  first(p, m) { const r = p.room; if (r && r.host === p && r.state === 'lobby' && r.mode !== 'war' && FIRSTS.includes(m.n)) { r.first = m.n; toAll(r, roomView(r)); } },
+  kick(p, m)  { const r = p.room; if (r && r.host === p && r.state === 'lobby') { const q = r.players.find(x => x.id === m.id); if (q && q !== p) { leaveRoom(q); send(q, { t: 'left', m: 'You were removed from the room.' }); } } },
+  go(p) {
+    const r = p.room;
+    if (!r || r.host !== p || r.state !== 'lobby') return;
+    if (!teamCount(r, 0) || !teamCount(r, 1)) return send(p, { t: 'err', m: 'Each side needs at least one player.' });
+    if (r.players.some(q => q !== p && !q.ready)) return send(p, { t: 'err', m: 'Wait until everyone is ready.' });
+    startFight(r);
+  },
+  /* the live part, many times a second */
+  s(p, m) {
+    const r = p.room;
+    if (!r || r.state !== 'fight') return;
+    p.seen = Date.now();
+    if (m.h) takeHits(r, p, m.h);
+    const out = { t: 's', i: p.id, c: num(m.c, 0, 1e12) };
+    if (numbers(m.p, 14) && !p.down) out.p = m.p;
+    if (Array.isArray(m.u)) out.u = m.u.slice(0, WAR_UNIT_MAX).filter(u => numbers(u, 14) && r.units.has(u[0]) && r.units.get(u[0]).owner === p.id);
+    if (Array.isArray(m.b)) out.b = m.b.slice(0, 48).filter(b => Array.isArray(b) && b.length === 9 && word(b[0]) && numbers(b.slice(1), 8));
+    toAll(r, out, p);
+  },
+  crash(p, m) { if (p.room && p.room.state === 'fight' && Date.now() > p.room.began + 1500) knockOut(p.room, p, null, m.why); },
+  say(p, m)   { const now = Date.now(); if (p.room && now - (p.saidAt || 0) > 1200) { p.saidAt = now; toAll(p.room, { t: 'say', id: p.id, name: p.name, n: num(m.n, 0, 5) | 0 }); } },
+  /* PFwar: call in an AI plane, tank or ship */
+  call(p, m) {
+    const r = p.room, W = WAR_UNITS[m.k];
+    if (!r || r.state !== 'fight' || r.mode !== 'war' || !W || p.down) return;
+    const mine = [...r.units.values()].filter(u => u.owner === p.id).length, pts = warPoints(p);
+    if (mine >= WAR_UNIT_MAX) return send(p, { t: 'err', m: 'You can have 8 units out at once.' });
+    if (pts < W.cost) return send(p, { t: 'err', m: 'Not enough war points yet.' });
+    p.points = pts - W.cost;
+    const id = r.nextUnit++;
+    r.units.set(id, { owner: p.id, team: p.team, hp: W.hp });
+    toAll(r, { t: 'unit', id, owner: p.id, team: p.team, k: m.k, veh: word(m.veh) || '', hp: W.hp });
+    send(p, { t: 'pts', n: p.points });
+  },
+  ucrash(p, m) { const r = p.room; if (!r) return; const u = r.units.get(m.id); if (u && u.owner === p.id) { r.units.delete(m.id); toAll(r, { t: 'udown', id: m.id, by: 0 }); } },
+};
+
+if (WebSocketServer) {
+  const wss = new WebSocketServer({ server, path: '/pvp', maxPayload: 16 * 1024 });
+  let nextId = 1;
+  wss.on('connection', ws => {
+    if (wss.clients.size > MAX_ROOMS * 4) { ws.close(); return; }
+    const p = { ws, id: 0, name: null, room: null, kit: readKit(), ready: false, seen: Date.now() };
+    let count = 0, tick = Date.now();
+    ws.alive = true;
+    ws.on('pong', () => { ws.alive = true; });
+    ws.on('error', () => {});
+    ws.on('close', () => leaveRoom(p));
+    ws.on('message', raw => {
+      const now = Date.now();
+      if (now - tick > 1000) { tick = now; count = 0; }
+      if (++count > 90) return;                       // far more than the game ever sends
+      let m;
+      try { m = JSON.parse(raw); } catch (e) { return; }
+      if (!m || typeof m !== 'object') return;
+      if (m.t === 'ping') return send(p, { t: 'pong', c: num(m.c, 0, 1e13) });
+      if (m.t === 'hello') {
+        if (p.name) return;
+        p.name = cleanName(m.name);
+        if (!p.name) return send(p, { t: 'err', m: 'That callsign will not work here.' });
+        p.id = nextId++;
+        return send(p, { t: 'hi', id: p.id });
+      }
+      if (p.name && Object.prototype.hasOwnProperty.call(HANDLERS, m.t)) HANDLERS[m.t](p, m);
+    });
+  });
+  /* drop players whose connection died without saying goodbye */
+  setInterval(() => {
+    for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); }
+    for (const r of rooms.values()) if (r.state === 'fight') for (const p of [...r.players]) if (Date.now() - p.seen > 25000 && Date.now() - r.began > 25000) { leaveRoom(p, 'left'); send(p, { t: 'left', m: 'You were away too long, so you left the fight.' }); }
+  }, 10_000).unref();
+}
+
+server.listen(PORT, () => {
   console.log(`ATTRITION server flying on port ${PORT}`);
   console.log(`Scores file: ${SCORE_FILE}`);
+  console.log(`PvP: ${WebSocketServer ? 'on' : 'off'}`);
 });
