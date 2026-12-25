@@ -14,6 +14,7 @@
 
      POST /api/score        "Here is my score, please save it."
      GET  /api/leaderboard  "Who are the best pilots right now?"
+                            (?class=plane, tank or ship for one board)
 
    Scores live in a file called scores.json. Simple and no database
    needed. See README.md for how to keep that file safe on Render.
@@ -163,6 +164,25 @@ function cleanNumber(value, max) {
   return Math.max(0, Math.min(max, Math.floor(n)));
 }
 
+/* The three branches, and the biggest number we believe for each field. */
+const CLASSES = ['plane', 'tank', 'ship'];
+const LIMITS  = { best: 100000, totalKills: 10000000, sorties: 1000000, wave: 100000 };
+
+function readNumbers(from) {
+  const src = from && typeof from === 'object' ? from : {};
+  const out = {};
+  for (const f in LIMITS) out[f] = cleanNumber(src[f], LIMITS[f]);
+  return out;
+}
+
+/* One branch of a saved record. Records from before tanks and ships have no
+   "classes" part: everything in them was scored in planes. */
+function classRecord(rec, c) {
+  if (!rec) return {};
+  if (rec.classes) return rec.classes[c] || {};
+  return c === 'plane' ? rec : {};
+}
+
 /* ============================================================
    ROUTE 1 — SAVE A SCORE
    The game calls this after every sortie.
@@ -175,33 +195,34 @@ app.post('/api/score', rateLimit, (req, res) => {
     return res.status(400).json({ error: 'Callsign must be 2-24 letters, numbers, spaces, . _ or -' });
   }
 
-  const incoming = {
-    username:   name,
-    best:       cleanNumber(body.best,       100000),  // best kills in one sortie
-    totalKills: cleanNumber(body.totalKills, 10000000),
-    sorties:    cleanNumber(body.sorties,    1000000),
-    wave:       cleanNumber(body.wave,       100000),
-    updated:    Date.now(),
-  };
-
-  /* Keep one record per callsign, and only ever move the numbers UP.
-     That way an old save or a weaker run can never wipe out a
-     pilot's real best score. */
   const key      = name.toLowerCase();
   const existing = scores[key];
 
-  if (existing) {
-    scores[key] = {
-      username:   incoming.username,
-      best:       Math.max(existing.best       || 0, incoming.best),
-      totalKills: Math.max(existing.totalKills || 0, incoming.totalKills),
-      sorties:    Math.max(existing.sorties    || 0, incoming.sorties),
-      wave:       Math.max(existing.wave       || 0, incoming.wave),
-      updated:    incoming.updated,
-    };
-  } else {
-    scores[key] = incoming;
+  /* Planes, tanks and ships each keep their own numbers. A game page from
+     before tanks and ships existed sends only one set, which is planes. */
+  const sent    = body.classes && typeof body.classes === 'object' ? body.classes : { plane: body };
+  const classes = {};
+  for (const c of CLASSES) {
+    const was = classRecord(existing, c);
+    const now = readNumbers(sent[c]);
+    /* Only ever move the numbers UP. That way an old save or a weaker run
+       can never wipe out a pilot's real best score. */
+    classes[c] = {};
+    for (const f in LIMITS) classes[c][f] = Math.max(was[f] || 0, now[f]);
   }
+
+  /* The overall row: best sortie in any of the three, and all kills added up. */
+  const all = Object.values(classes);
+  const old = existing || {};
+  scores[key] = {
+    username:   name,
+    best:       Math.max(old.best       || 0, ...all.map(r => r.best)),
+    totalKills: Math.max(old.totalKills || 0, all.reduce((n, r) => n + r.totalKills, 0)),
+    sorties:    Math.max(old.sorties    || 0, all.reduce((n, r) => n + r.sorties, 0)),
+    wave:       Math.max(old.wave       || 0, ...all.map(r => r.wave)),
+    classes,
+    updated:    Date.now(),
+  };
 
   scheduleSave();
 
@@ -216,8 +237,15 @@ app.post('/api/score', rateLimit, (req, res) => {
    ROUTE 2 — READ THE LEADERBOARD
    ============================================================ */
 
-function rankedBoard() {
-  return Object.values(scores).sort((a, b) =>
+/* which = 'plane', 'tank' or 'ship' for one board, anything else for overall */
+function rankedBoard(which) {
+  let list = Object.values(scores);
+  if (CLASSES.includes(which)) {
+    list = list
+      .map(e => ({ ...classRecord(e, which), username: e.username, updated: e.updated }))
+      .filter(e => (e.sorties || 0) > 0 || (e.totalKills || 0) > 0);
+  }
+  return list.sort((a, b) =>
     (b.best       || 0) - (a.best       || 0) ||   // best single sortie first
     (b.wave       || 0) - (a.wave       || 0) ||   // then furthest sortie reached
     (b.totalKills || 0) - (a.totalKills || 0) ||   // then career kills
@@ -227,7 +255,8 @@ function rankedBoard() {
 
 app.get('/api/leaderboard', (req, res) => {
   const limit = Math.max(1, Math.min(TOP_N, Number(req.query.limit) || 20));
-  const board = rankedBoard();
+  const which = CLASSES.includes(req.query.class) ? req.query.class : 'all';
+  const board = rankedBoard(which);
 
   const top = board.slice(0, limit).map((e, i) => ({
     rank:       i + 1,
@@ -257,7 +286,7 @@ app.get('/api/leaderboard', (req, res) => {
     }
   }
 
-  res.json({ ok: true, total: board.length, top, you });
+  res.json({ ok: true, class: which, total: board.length, top, you });
 });
 
 /* A tiny "are you awake?" endpoint. The game pings this first so it can
