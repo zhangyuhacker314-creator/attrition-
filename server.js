@@ -269,10 +269,19 @@ app.get('/api/health', (req, res) => {
 /* ============================================================
    SERVE THE GAME ITSELF
    ============================================================ */
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
+/* The game page itself is never cached, so a new deploy shows up straight
+   away instead of the browser keeping the old one for an hour. Everything
+   else (pictures, icons) can still be cached. */
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '1h',
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+  }
+}));
 
 /* Anything we do not recognise just gets the game page. */
 app.get('*', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
