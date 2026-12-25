@@ -473,6 +473,9 @@ table.board tr.you td.nm::after{
 .item{cursor:default}
 .item:hover{background:rgba(255,255,255,.025)}
 @media (max-width:640px),(max-height:780px){ .preview3d{height:112px} }
+/* tall menus must stay scrollable to the very top */
+.screen{align-items:flex-start}
+.screen>*{margin-top:auto;margin-bottom:auto;flex-shrink:0}
 .hud-bl{max-width:calc(100% - 260px)}
 </style>
 </head>
@@ -1578,7 +1581,7 @@ function renderRackBar(){
    ============================================================ */
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
-  if(id) $(id).classList.add('on');
+  if(id){ $(id).classList.add('on'); $(id).scrollTop = 0; }
 }
 
 function goHangar(){
