@@ -477,6 +477,16 @@ table.board tr.you td.nm::after{
 .screen{align-items:flex-start}
 .screen>*{margin-top:auto;margin-bottom:auto;flex-shrink:0}
 .hud-bl{max-width:calc(100% - 260px)}
+.clsbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
+.clsbtn{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 4px;border:1px solid var(--line);background:#1b2024;color:var(--paper);cursor:pointer;text-align:left;font:inherit;min-width:0}
+.clsbtn .thumb{flex:0 0 auto;border:0;width:78px;height:55px}.clsbtn span{min-width:0;display:grid;line-height:1.25}
+.clsbtn b{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:1.12rem}
+.clsbtn i{font-style:normal;font-size:.8rem;color:var(--paper-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clsbtn:hover{border-color:var(--paper-dark)}.clsbtn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.clsbtn.on{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}.clsbtn.on b{color:var(--amber)}
+@media (max-width:640px){.clsbtn{flex-direction:column;padding:0 4px 6px;gap:3px;text-align:center}}
+#hud.drive .flight3 .air{display:none}#retic3.hot{filter:hue-rotate(-32deg) saturate(2.4) brightness(1.15)}
+.boardtabs{margin:12px 0 0}
 /* ---------- on foot, and in the training arena ---------- */
 #hud.walk .bar-wrap,#hud.walk .flight3,#hud.walk #hudAmmo,#hud.walk #retic3,#hud.walk #hudLeft{display:none}
 #hud.arena #hudMoney,#hud.ground .hud-tl .bar-wrap:not(.keep),#hud.ground #hudAmmo,#hud.ground .flight3{display:none}
@@ -533,7 +543,7 @@ table.board tr.you td.nm::after{
       <div class="bar-lbl"><span>Focus</span><span id="focusTxt">100%</span></div>
       <div class="bar bar-focus" id="focusBar"><i style="width:100%"></i></div>
     </div>
-    <div class="flight3">Speed <b id="fSpd">0</b> kt &nbsp; Alt <b id="fAlt">0</b> ft<br>Above ground <b id="fAgl">0</b> ft</div>
+    <div class="flight3">Speed <b id="fSpd">0</b> kt <span class="air">&nbsp; Alt <b id="fAlt">0</b> ft<br>Above ground <b id="fAgl">0</b> ft</span></div>
   </div>
   <div id="scope3"><div class="t">GUNSIGHT</div><div id="scopeRange3"></div></div>
   <div id="lock3"><svg viewBox="0 0 104 104" width="104" height="104"><g fill="none" stroke="#d94f8a" stroke-width="2.4"><path d="M6 26V6h20M78 6h20v20M98 78v20H78M26 98H6V78"/></g><circle cx="52" cy="52" r="34" fill="none" stroke="#d94f8a" stroke-width="1.2" stroke-dasharray="5 7" opacity=".65"/></svg><div id="lockT3"></div></div>
@@ -584,22 +594,14 @@ table.board tr.you td.nm::after{
 <div class="screen" id="titleScreen">
   <div class="panel">
     <h1 class="title-big">ATTRITION</h1>
-    <div class="title-sub">Air Combat Operations</div>
+    <div class="title-sub">Air · Land · Sea</div>
     <hr class="rule" />
     <p class="sub" style="margin-inline:auto">
-      You fly a worn-out trainer with one machine gun and a half tank of fuel, over
-      hills, mountains, desert, a coastal city and the open sea. Guns run dry — buy ammunition by the box in the hangar,
-      bolt on every weapon your airframe has hardpoints for, and put your pay into a
-      better aircraft before the sorties outgrow you.
+      Fight in the air, on land or at sea. Pick a plane, a tank or a ship, earn money on sorties,
+      and spend it on better vehicles, guns, upgrades and ammunition. Early sorties send one kind of enemy.
+      Later ones send all three at once.
     </p>
-    <div class="keys">
-      <span><kbd>MOUSE</kbd>point the nose</span>
-      <span><kbd>W</kbd><kbd>S</kbd>throttle</span>
-      <span><kbd>SHIFT</kbd>boost</span>
-      <span><kbd>CLICK</kbd>guns</span>
-      <span><kbd>RIGHT-CLICK</kbd>rockets</span>
-      <span><kbd>F</kbd>lock</span>
-    </div>
+    <div class="clsbar" aria-label="Choose planes, tanks or ships"></div>
     <div class="actions">
       <button class="btn btn-go" id="btnStart">Begin Tour</button>
       <button class="btn" id="btnDiscoverTitle">Discovery Flight</button>
@@ -609,10 +611,10 @@ table.board tr.you td.nm::after{
       <button class="btn" id="btnBoardTitle">Ace Board</button>
     </div>
     <div class="sub" style="margin-top:6px;font-size:.82rem;opacity:.72">
-      New here? <b>Learn to Fly</b> is a free beginner lesson — no enemies, no fuel or ammo used.
+      New here? The <b>Learn</b> button is a free beginner lesson for whichever you picked — no enemies, no fuel or ammo used.
     </div>
     <div class="userbadge" style="justify-content:center;margin-top:22px">
-      Pilot <b id="titleUser">—</b> · <a id="btnTitleLogout">Log Out</a> · <span class="mono" style="opacity:.45">build 3</span>
+      Pilot <b id="titleUser">—</b> · <a id="btnTitleLogout">Log Out</a> · <span class="mono" style="opacity:.45">build 4</span>
     </div>
   </div>
 </div>
@@ -623,8 +625,8 @@ table.board tr.you td.nm::after{
     <div class="hangar-head">
       <div>
         <div class="userbadge" style="margin-bottom:9px">Pilot <b id="hangarUser">—</b> · <a id="btnLogout">Log Out</a></div>
-        <div class="eyebrow">Forward Airfield · Between Sorties</div>
-        <h2 class="stencil">Hangar</h2>
+        <div class="eyebrow" id="hangarEye">Forward Airfield · Between Sorties</div>
+        <h2 class="stencil" id="hangarTitle">Hangar</h2>
       </div>
       <div class="funds">
         <div class="lbl">Funds</div>
@@ -632,8 +634,9 @@ table.board tr.you td.nm::after{
       </div>
     </div>
 
+    <div class="clsbar" aria-label="Choose planes, tanks or ships"></div>
     <div class="tabs">
-      <button class="tab on" data-tab="planes">Airframes</button>
+      <button class="tab on" data-tab="planes" id="tabVeh">Airframes</button>
       <button class="tab" data-tab="weapons">Armament</button>
       <button class="tab" data-tab="ammo">Ammunition</button>
       <button class="tab" data-tab="upgrades">Field Mods</button>
@@ -707,6 +710,12 @@ table.board tr.you td.nm::after{
         <div class="val" id="boardMyBest">0</div>
       </div>
     </div>
+    <div class="tabs boardtabs">
+      <button class="tab on" data-board="all">Overall</button>
+      <button class="tab" data-board="plane">Planes</button>
+      <button class="tab" data-board="tank">Tanks</button>
+      <button class="tab" data-board="ship">Ships</button>
+    </div>
     <div class="board-status" id="boardStatus"></div>
     <div class="board-wrap" id="boardWrap"></div>
     <hr class="rule" />
@@ -731,14 +740,13 @@ table.board tr.you td.nm::after{
       </div>
     </div>
     <p class="sub" style="margin-top:10px">
-      Assign up to twenty of your aircraft, but no more than <b>five of any
-      one type</b> — a fleet of twenty identical airframes is not a fleet.
-      You fly the one marked <b>FLAG</b>; the rest fly as wingmen under their
-      own steam. If your flagship goes down, the war is lost.
+      Pick up to twenty planes, tanks and ships, with no more than <b>five of any one type</b>.
+      You command the one marked <b>FLAG</b> and the rest fight beside you.
+      If your flagship goes down, the war is lost.
     </p>
     <div class="col2">
       <div>
-        <div class="colhead">Available Airframes</div>
+        <div class="colhead">Available Vehicles</div>
         <div class="scrollbox" id="fleetPool"></div>
       </div>
       <div>
@@ -977,6 +985,117 @@ const PLANES = [
 /* Better airframes carry more boost and hold a target lock longer. */
 PLANES.forEach((p,i)=>{ p.boost = +(4 + i*1.15).toFixed(1); p.lock = +(3 + i*0.28).toFixed(1); });
 
+/* ============================================================
+   THREE BRANCHES: PLANES, TANKS AND SHIPS
+   One game played three ways. Each branch has its own vehicles,
+   weapons, upgrades, sortie number and Ace Board. Money, cards and
+   the war fleet are shared.
+   ============================================================ */
+const CLS = {
+  plane:{ name:'Planes', one:'plane',  home:'Hangar',  eye:'Forward Airfield \u00b7 Between Sorties', start:'kestrel', gun:'mg77', tab:'Airframes', gunN:'GUNS',    ordN:'PYLONS', out:'plane',
+          learn:'Learn to Fly', keys:'' },
+  tank:{  name:'Tanks',  one:'tank',   home:'Depot',   eye:'Forward Depot \u00b7 Between Sorties',    start:'badger',  gun:'tk37', tab:'Tanks',     gunN:'GUNS',    ordN:'RACKS',  out:'tank',
+          learn:'Learn to Drive', vk:7.2, keys:'<b>W/S</b> drive &nbsp; <b>A/D</b> turn &nbsp; <b>Mouse</b> aim &nbsp; <b>Shift</b> boost &nbsp; <b>Click/Space</b> guns &nbsp; <b>Right-click/Q</b> rockets &nbsp; <b>F</b> lock &nbsp; <b>P/Esc</b> pause' },
+  ship:{  name:'Ships',  one:'ship',   home:'Harbour', eye:'Naval Yard \u00b7 Between Sorties',       start:'tern',    gun:'sh40', tab:'Ships',     gunN:'TURRETS', ordN:'TUBES',  out:'ship',
+          learn:'Learn to Sail', vk:8.4, keys:'<b>W/S</b> engines &nbsp; <b>A/D</b> rudder &nbsp; <b>Mouse</b> aim &nbsp; <b>Shift</b> boost &nbsp; <b>Click/Space</b> guns &nbsp; <b>Right-click/Q</b> torpedoes &nbsp; <b>F</b> lock &nbsp; <b>P/Esc</b> pause' },
+};
+PLANES.forEach(p=>{ p.cls='plane'; });
+const TANKS = [
+  { id:'badger', name:'T-1 Badger', cost:0, desc:'A small, noisy training tank. Thin plates, short gun, happy to go anywhere.',
+    hp:160, speed:2.9, turn:1.35, gslot:1, oslot:1, m:{ k:0.86, tur:'round', bl:2.6, br:0.075, wheels:5, camo:'olive' } },
+  { id:'lynx', name:'T-3 Lynx', cost:450, desc:'Light scout tank with a big engine. Quick to get into trouble and quick to leave it.',
+    hp:185, speed:3.7, turn:1.6, gslot:1, oslot:1, m:{ k:0.88, tur:'box', bl:3.2, br:0.08, wheels:5, camo:'desert' } },
+  { id:'marten', name:'M-6 Marten', cost:1250, desc:'The everyday medium tank. Good armour, good gun, no bad habits.',
+    hp:260, speed:3.1, turn:1.3, gslot:2, oslot:1, m:{ k:0.98, tur:'round', bl:4.0, br:0.1, wheels:6, camo:'olive', skirt:true } },
+  { id:'bison', name:'M-9 Bison', cost:2800, desc:'Wide tracks and a long gun. Climbs hills other tanks drive around.',
+    hp:350, speed:3.0, turn:1.2, gslot:2, oslot:2, m:{ k:1.06, tur:'box', bl:4.7, br:0.11, wheels:6, camo:'forest', skirt:true } },
+  { id:'rhino', name:'H-2 Rhino', cost:5400, desc:'Heavy tank. Slow, enormous, and very hard to argue with.',
+    hp:520, speed:2.5, turn:0.95, gslot:2, oslot:2, m:{ k:1.2, tur:'box', bl:5.2, br:0.14, wheels:7, camo:'grey', skirt:true } },
+  { id:'cobra', name:'MB-1 Cobra', cost:9000, desc:'Modern battle tank with sloped armour and a turbine that whistles.',
+    hp:560, speed:3.8, turn:1.4, gslot:2, oslot:2, m:{ k:1.1, tur:'wedge', bl:5.4, br:0.12, wheels:7, camo:'desert', skirt:true } },
+  { id:'sentinel', name:'MB-3 Sentinel', cost:15000, desc:'Composite armour, stabilised gun, rocket racks on the turret. The complete package.',
+    hp:740, speed:3.9, turn:1.45, gslot:3, oslot:2, m:{ k:1.14, tur:'wedge', bl:5.8, br:0.13, wheels:7, camo:'forest', skirt:true, pods:true } },
+  { id:'titan', name:'SH-5 Titan', cost:27000, desc:'Twin-barrelled super heavy. Roads complain about it.',
+    hp:1150, speed:3.2, turn:1.05, gslot:4, oslot:3, m:{ k:1.42, tur:'wedge', bl:5.4, br:0.14, wheels:8, camo:'grey', skirt:true, twin:true, pods:true } },
+  { id:'mirage', name:'HX-7 Mirage', cost:42000, future:true, desc:'No tracks. It floats a hand above the ground and slides through corners.',
+    hp:980, speed:5.0, turn:1.9, gslot:4, oslot:3, m:{ k:1.15, tur:'flat', bl:5.4, br:0.12, hover:true, camo:'white', glow:'#30c8ff' } },
+  { id:'onyx', name:'HX-0 Onyx', cost:75000, future:true, desc:'Black armour, twin accelerator guns, plasma drive. Built for a war nobody has had yet.',
+    hp:1500, speed:5.3, turn:1.9, gslot:5, oslot:4, m:{ k:1.35, tur:'flat', bl:5.8, br:0.14, hover:true, twin:true, camo:'black', glow:'#ff3a50', pods:true } },
+];
+const SHIPS = [
+  { id:'tern', name:'PB-1 Tern', cost:0, desc:'An old wooden patrol boat with one gun on the bow. Leaks a little.',
+    hp:220, speed:3.0, turn:0.75, gslot:1, oslot:1, m:{ L:24, B:2.9, fb:1.7, kind:'boat', col:'#8a979c', tur:[-6.2], ts:0.62 } },
+  { id:'heron', name:'TB-4 Heron', cost:520, desc:'Torpedo boat. Mostly engine, with two tubes and a brave crew.',
+    hp:240, speed:4.1, turn:0.85, gslot:1, oslot:1, m:{ L:28, B:3.0, fb:1.8, kind:'boat', col:'#66747c', tur:[-7.6], ts:0.66, torp:true } },
+  { id:'osprey', name:'GB-7 Osprey', cost:1450, desc:'A proper gunboat with turrets fore and aft.',
+    hp:360, speed:3.4, turn:0.62, gslot:2, oslot:1, m:{ L:38, B:3.7, fb:2.7, kind:'gun', col:'#7f8d98', tur:[-10.5,11.5], ts:1, torp:true } },
+  { id:'corsair', name:'K-12 Corsair', cost:3200, desc:'Corvette. Small enough to turn, big enough to matter.',
+    hp:500, speed:3.3, turn:0.52, gslot:2, oslot:2, m:{ L:52, B:4.9, fb:3.2, kind:'frig', col:'#75838d', tur:[-16,17], ts:1.15 } },
+  { id:'vigil', name:'F-30 Vigil', cost:6200, desc:'Fast frigate with missile boxes amidships and a helicopter deck aft.',
+    hp:680, speed:3.6, turn:0.48, gslot:2, oslot:2, m:{ L:68, B:6.0, fb:3.8, kind:'frig', col:'#8996a0', tur:[-22], ts:1.35, heli:true } },
+  { id:'tempestd', name:'D-51 Stormcaller', cost:10500, desc:'Destroyer. Three turrets, two funnels and a wake you can see from space.',
+    hp:920, speed:3.7, turn:0.44, gslot:3, oslot:3, m:{ L:84, B:6.8, fb:4.2, kind:'dest', col:'#6c7983', tur:[-28,-22,26], ts:1.5, torp:true } },
+  { id:'phantom', name:'X-90 Phantom', cost:18500, future:true, desc:'Stealth ship. All flat angles, almost invisible, not at all quiet when it fires.',
+    hp:980, speed:4.6, turn:0.6, gslot:3, oslot:3, m:{ L:66, B:7.2, fb:3.8, kind:'stealth', col:'#39424a', tur:[-20], ts:1.35, glow:'#30c8ff' } },
+  { id:'admiral', name:'C-88 Admiral', cost:29000, desc:'Heavy cruiser. Twin turrets everywhere you look.',
+    hp:1450, speed:3.3, turn:0.38, gslot:4, oslot:3, m:{ L:100, B:8.4, fb:4.8, kind:'dest', col:'#7d8a93', tur:[-35,-28,27,34], ts:1.75 } },
+  { id:'leviathan', name:'BB-1 Leviathan', cost:46000, desc:'Battleship. Triple turrets, a tower like an office block, and its own weather.',
+    hp:2300, speed:3.0, turn:0.32, gslot:5, oslot:3, m:{ L:118, B:10.5, fb:5.4, kind:'batt', col:'#667480', tur:[-41,-31,37], ts:2.5, tri:true } },
+  { id:'poseidon', name:'ZX-1 Poseidon', cost:80000, future:true, desc:'Three hulls, fusion engines, accelerator turrets. The sea moves out of the way.',
+    hp:2500, speed:5.0, turn:0.55, gslot:5, oslot:5, m:{ L:96, B:7.6, fb:4.6, kind:'stealth', col:'#cfd8de', tur:[-32,-23,30], ts:1.8, glow:'#20ffd0', tri3:true } },
+];
+TANKS.forEach((p,i)=>{ p.cls='tank'; p.boost=+(5+i*1.3).toFixed(1); p.lock=+(3+i*0.5).toFixed(1); });
+SHIPS.forEach((p,i)=>{ p.cls='ship'; p.boost=+(6+i*1.4).toFixed(1); p.lock=+(3+i*0.5).toFixed(1); });
+const VEH = PLANES.concat(TANKS, SHIPS);
+const vehList = c => c==='tank' ? TANKS : c==='ship' ? SHIPS : PLANES;
+const vehDef = id => VEH.find(v=>v.id===id);
+const turnShown = p => p.cls==='plane' ? (p.turn*1000).toFixed(0) : (p.turn*45).toFixed(0);
+
+/* the enemy, in the same three forms. tier decides how tough */
+const FORMT = { plane:['scout','fighter','heavy','ace'], tank:['t_scout','t_fighter','t_heavy','t_ace'], ship:['s_scout','s_fighter','s_heavy','s_ace'] };
+
+/* ---------- what belongs to each branch, swapped when you switch ---------- */
+const CLS_KEYS = ['plane','weapon','loadout','up','wave','totalKills','sorties','best','rounds'];
+function freshClass(c){ return { plane:CLS[c].start, weapon:CLS[c].gun, loadout:[CLS[c].gun], up:{armor:0,tank:0,engine:0,cooling:0,sight:0,thirst:0,racks:0,scav:0}, wave:1, totalKills:0, sorties:0, best:0, rounds:0 }; }
+function classRec(c){ return c===P.cls ? P : (P.g[c] || (P.g[c]=freshClass(c))); }
+function setClass(c){
+  if(!CLS[c] || P.cls===c) return;
+  const keep={}; for(const k of CLS_KEYS) keep[k]=P[k]; const next=classRec(c); P.g[P.cls]=keep; for(const k of CLS_KEYS) P[k]=next[k]; delete P.g[c]; P.cls=c;
+  normalizeLoadout();
+}
+/* starters for all three are free, and old saves get them too */
+function issueStarters(p){
+  p.cls = CLS[p.cls] ? p.cls : 'plane'; p.g = p.g && typeof p.g==='object' ? p.g : {};
+  for(const c in CLS){ const v=CLS[c].start, w=CLS[c].gun; if(!p.ownedPlanes[v]) p.ownedPlanes[v]=1; p.ownedWeapons[w]=true; if(p.ammo[w]===undefined) p.ammo[w]=wDef(w).box*3;
+    if(c!==p.cls){ const f=freshClass(c), o=p.g[c]||{}; p.g[c]=Object.assign(f,o,{ up:Object.assign({},f.up,o.up||{}) }); if(!Array.isArray(p.g[c].loadout)) p.g[c].loadout=[w]; const vd=vehDef(p.g[c].plane); if(!vd||vd.cls!==c) p.g[c].plane=v; } }
+  delete p.g[p.cls]; const vd=vehDef(p.plane); if(!vd||vd.cls!==p.cls) p.plane=CLS[p.cls].start;
+  return p;
+}
+/* the same upgrades, named for what they are bolted to */
+const UP_TXT = {
+  tank:{ armor:['Armour Plating','Extra plate on the hull and turret.'], tank:['Fuel Drums','Spare drums on the back deck. More time in the field.'], engine:['Engine Tuning','A bigger turbo. More speed, quicker turns.'], cooling:['Fast Loader','A better loading tray. Less time between shots.'], sight:['Gun Stabiliser','Keeps the barrel still, so shots land closer together.'], thirst:['Fuel Governor','Burns less while driving.'], racks:['Shell Racks','Carry more of every kind of ammunition.'], scav:['Salvage Crews','More crates from the wrecks you make.'] },
+  ship:{ armor:['Belt Armour','Thicker steel along the waterline.'], tank:['Fuel Bunkers','Bigger tanks. More time at sea.'], engine:['Engine Room Refit','More speed, and a sharper rudder.'], cooling:['Gun Crews','Better drilled loaders. Less time between shots.'], sight:['Fire Director','Radar aiming, so shots land closer together.'], thirst:['Slippery Hull','Clean paint below the water. Burns less fuel.'], racks:['Deep Magazines','Carry more of every kind of ammunition.'], scav:['Salvage Crews','More crates from the wrecks you make.'] },
+};
+/* which forms turn up: one at first, then two, then all three */
+const FORM_ORDER = { plane:['plane','tank','ship'], tank:['tank','plane','ship'], ship:['ship','plane','tank'] };
+function formsFor(n){ return FORM_ORDER[P.cls].slice(0, n>=7 ? 3 : n>=4 ? 2 : 1); }
+function waveForms(q, n){
+  const F=formsFor(n), T=FORMT.plane; return q.map((t,i)=>{ const f = i<F.length ? F[i] : (Math.random()<0.45 ? F[0] : F[Math.floor(Math.random()*F.length)]); return FORMT[f][T.indexOf(t)]; });
+}
+function renderClassBars(){
+  document.querySelectorAll('.clsbar').forEach(b=>{ b.innerHTML=''; for(const c of ['plane','tank','ship']){ const r=classRec(c), v=vehDef(r.plane), e=document.createElement('button'); e.type='button'; e.className='clsbtn'+(P.cls===c?' on':''); e.setAttribute('aria-pressed',P.cls===c);
+    e.appendChild(thumbFor('plane',v)); const s=document.createElement('span'); s.innerHTML='<b>'+CLS[c].name+'</b><i>'+v.name+'</i><i>Sortie '+r.wave+'</i>'; e.appendChild(s);
+    e.onclick=()=>{ if(P.cls===c) return; setClass(c); saveProfile(); previewItem=null; launch._warned=false; if(mode==='hangar') renderShop(); classTexts(); renderClassBars(); }; b.appendChild(e); } });
+}
+function classTexts(){
+  const C=CLS[P.cls]; $('hangarEye').textContent=C.eye; $('hangarTitle').textContent=C.home; $('tabVeh').textContent=C.tab; $('btnLearn').textContent=$('btnLearnTitle').textContent=C.learn; $('btnToHangar').textContent='Return to '+C.home; $('btnRetry').textContent='Back to the '+C.home;
+}
+
+/* keep the big title inside its panel, whatever font the device has */
+function fitTitle(){ const h=document.querySelector('.title-big'); if(!h||!h.clientWidth) return; h.style.fontSize=''; h.style.whiteSpace='nowrap'; const r=document.createRange(); r.selectNodeContents(h); const w=r.getBoundingClientRect().width, c=h.clientWidth; if(w>c) h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*c/w*0.97).toFixed(1)+'px'; }
+addEventListener('resize',fitTitle); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitTitle);
+new MutationObserver(fitTitle).observe(document.getElementById('titleScreen'),{attributes:true,attributeFilter:['class']});
+
 const WEAPONS = [
   { id:'mg77',   name:'7.7mm Machine Gun', cost:0,
     desc:'Standard cowling gun. Light damage, forgiving cadence.',
@@ -1053,6 +1172,36 @@ const WEAPONS = [
   { id:'lance',  name:'Type-X Particle Lance', cost:24000,
     desc:'Whatever the labs were working on, this is the flying prototype. Pinpoint, and final.',
     dmg:132, rate:200, spd:22, spread:.004, n:1, kind:'rail', tracer:'#9fd4e8', splash:46, pierce:2 },
+  /* ---------- tank guns and racks ---------- */
+  { id:'tk37', for:'tank', name:'37mm Gun', cost:0, desc:'Small shells, quick loading. Every tank driver starts here.', dmg:28, rate:760, spd:11, spread:.012, n:1, kind:'shell', tracer:'#ffd9a0' },
+  { id:'tkmg', for:'tank', name:'Heavy Machine Gun', cost:320, desc:'Mounted beside the cannon. Handy against planes.', dmg:9, rate:100, spd:12, spread:.03, n:1, kind:'bullet', tracer:'#ffe79a' },
+  { id:'tk57', for:'tank', name:'57mm Gun', cost:900, desc:'A longer barrel and a proper bang.', dmg:48, rate:880, spd:12, spread:.01, n:1, kind:'shell', tracer:'#ffd090' },
+  { id:'tkaa', for:'tank', name:'Twin 20mm Flak', cost:1900, desc:'Two fast cannon that burst near their target. Planes hate it.', dmg:13, rate:135, spd:13, spread:.03, n:2, kind:'shell', tracer:'#ffe0a0', splash:16 },
+  { id:'tk76', for:'tank', name:'76mm Long Gun', cost:2900, desc:'Flat, fast and accurate from a hill away.', dmg:84, rate:1050, spd:14, spread:.006, n:1, kind:'shell', tracer:'#ffc880' },
+  { id:'tk88', for:'tank', name:'88mm Gun', cost:5200, desc:'Heavy shells with a blast of their own.', dmg:125, rate:1150, spd:14, spread:.006, n:1, kind:'shell', tracer:'#ffc070', splash:26 },
+  { id:'tkauto', for:'tank', name:'30mm Chain Gun', cost:7800, desc:'Never stops. Neither does the bill for shells.', dmg:27, rate:150, spd:14, spread:.022, n:1, kind:'shell', tracer:'#ffe0a0' },
+  { id:'tk120', for:'tank', name:'120mm Smoothbore', cost:12500, desc:'The gun modern tanks are built around.', dmg:215, rate:1250, spd:17, spread:.004, n:1, kind:'shell', tracer:'#ffb860', splash:34 },
+  { id:'tkrail', for:'tank', name:'Coilgun', cost:20500, desc:'Magnets instead of gunpowder. Goes through several tanks in a row.', dmg:290, rate:950, spd:26, spread:.002, n:1, kind:'rail', tracer:'#a8d8ea', pierce:3 },
+  { id:'tkplas', for:'tank', name:'Plasma Cannon', cost:28000, desc:'Throws small suns.', dmg:150, rate:420, spd:15, spread:.008, n:1, kind:'shell', tracer:'#ff70d8', splash:46 },
+  { id:'tkrkt', for:'tank', name:'Hull Rocket', cost:380, desc:'One rocket on a rail over the engine.', dmg:52, rate:1700, spd:6, spread:.02, n:1, kind:'rocket', tracer:'#d9905a', splash:44 },
+  { id:'tkquad', for:'tank', name:'Quad Rockets', cost:3400, desc:'Four rockets in one go.', dmg:42, rate:1900, spd:6.5, spread:.05, n:4, kind:'rocket', tracer:'#dd9a5f', splash:50 },
+  { id:'tkatgm', for:'tank', name:'Heavy Missile', cost:8800, desc:'Slow to load, and worth the wait.', dmg:260, rate:2600, spd:6.5, spread:.006, n:1, kind:'rocket', tracer:'#ff9a60', splash:80 },
+  { id:'tkmlrs', for:'tank', name:'Rocket Battery', cost:16500, desc:'Eight rockets. Aim at the general area.', dmg:62, rate:2000, spd:7, spread:.08, n:8, kind:'rocket', tracer:'#ffa060', splash:64 },
+  /* ---------- ship turrets and tubes ---------- */
+  { id:'sh40', for:'ship', name:'40mm Deck Gun', cost:0, desc:'Thumps away steadily. Good against anything small.', dmg:24, rate:430, spd:11.5, spread:.016, n:1, kind:'shell', tracer:'#ffd9a0' },
+  { id:'shmg', for:'ship', name:'Twin Fifties', cost:340, desc:'Two heavy machine guns behind a shield.', dmg:9, rate:105, spd:12.5, spread:.03, n:2, kind:'bullet', tracer:'#ffe79a' },
+  { id:'sh57', for:'ship', name:'57mm Rapid Gun', cost:1100, desc:'Fast loading, with a small burst.', dmg:38, rate:420, spd:13, spread:.014, n:1, kind:'shell', tracer:'#ffd090', splash:16 },
+  { id:'shciws', for:'ship', name:'Close-in Gun', cost:2400, desc:'A wall of tiny shells. Keeps planes honest.', dmg:12, rate:55, spd:15, spread:.035, n:1, kind:'bullet', tracer:'#fff0b0' },
+  { id:'sh76', for:'ship', name:'76mm Naval Gun', cost:3600, desc:'The standard gun on fast warships.', dmg:80, rate:650, spd:14, spread:.008, n:1, kind:'shell', tracer:'#ffc880', splash:22 },
+  { id:'sh127', for:'ship', name:'Twin 127mm', cost:7200, desc:'Two big shells per turn. Feel it in the deck.', dmg:120, rate:1100, spd:14, spread:.012, n:2, kind:'shell', tracer:'#ffc070', splash:32 },
+  { id:'sh203', for:'ship', name:'Triple 203mm', cost:14500, desc:'Cruiser guns. Three splashes, or three hits.', dmg:180, rate:1700, spd:15, spread:.018, n:3, kind:'shell', tracer:'#ffb860', splash:46 },
+  { id:'shrail', for:'ship', name:'Naval Railgun', cost:24000, desc:'Faster than sound several times over.', dmg:340, rate:900, spd:26, spread:.002, n:1, kind:'rail', tracer:'#a8d8ea', pierce:3 },
+  { id:'sh406', for:'ship', name:'Triple 406mm', cost:34000, desc:'Battleship guns. The other side of the map will notice.', dmg:420, rate:2100, spd:15, spread:.016, n:3, kind:'shell', tracer:'#ffa850', splash:80 },
+  { id:'shtorp', for:'ship', name:'Torpedo', cost:420, desc:'Runs along the water. Only hits ships, but hits them hard.', dmg:150, rate:2800, spd:1.2, spread:.01, n:1, kind:'torp', tracer:'#cfe8f0', splash:40 },
+  { id:'shrkt', for:'ship', name:'Deck Rockets', cost:2800, desc:'Works on ships, tanks and planes.', dmg:55, rate:1500, spd:6.5, spread:.03, n:2, kind:'rocket', tracer:'#dd9a5f', splash:50 },
+  { id:'shspread', for:'ship', name:'Torpedo Spread', cost:9200, desc:'Three torpedoes in a fan. Hard to steer around.', dmg:210, rate:3200, spd:1.4, spread:.05, n:3, kind:'torp', tracer:'#cfe8f0', splash:56 },
+  { id:'shcruise', for:'ship', name:'Cruise Missiles', cost:15500, desc:'Two missiles that would like a word.', dmg:230, rate:2300, spd:7, spread:.01, n:2, kind:'rocket', tracer:'#ff9a60', splash:90 },
+  { id:'shvls', for:'ship', name:'Missile Storm', cost:30000, desc:'Eight launch cells open at once.', dmg:130, rate:1900, spd:7.5, spread:.07, n:8, kind:'rocket', tracer:'#ffa060', splash:70 },
 ];
 
 /* ------------------------------------------------------------
@@ -1067,7 +1216,8 @@ const WEAPONS = [
    heavy ordnance expensive to feed without any hand-tuning.
    ------------------------------------------------------------ */
 for(const w of WEAPONS){
-  w.cls  = (w.kind==='rocket') ? 'ord' : 'gun';
+  w.cls  = (w.kind==='rocket' || w.kind==='torp') ? 'ord' : 'gun';
+  w.for  = w.for || 'plane';
   const mult = (w.splash?1.35:1) * (w.pierce?1.25:1) * (w.burn?1.15:1);
   w.box  = Math.max(8, Math.min(400, Math.round(14000/w.rate)));
   w.boxCost = Math.max(20, Math.round(w.box*w.dmg*w.n*0.035*mult/5)*5);
@@ -1106,6 +1256,14 @@ const ENEMY = {
           len:38, span:58, tone:'#8d8871', accent:'#645f4e', lead:.55, range:520, twin:true },
   ace:{   name:'Ace', hp:96, speed:4.0, turn:.062, dmg:14, rate:400, bspd:9.0, reward:210,
           len:27, span:35, tone:'#96796d', accent:'#6b5449', lead:1.0, range:560 },
+  t_scout:{ form:'tank', tier:'scout', name:'Scout Tank', hp:38, v:15, turn:1.3, dmg:6, rate:1100, bspd:8.5, reward:42, lead:.7, range:330, spread:.03, m:{ k:0.85, tur:'round', bl:2.8, br:0.08, wheels:5, camo:'red' } },
+  t_fighter:{ form:'tank', tier:'fighter', name:'Medium Tank', hp:82, v:11.5, turn:1.1, dmg:12, rate:1500, bspd:9.5, reward:74, lead:.8, range:380, spread:.026, m:{ k:1.0, tur:'box', bl:4.2, br:0.1, wheels:6, camo:'red', skirt:true } },
+  t_heavy:{ form:'tank', tier:'heavy', name:'Heavy Tank', hp:200, v:7.5, turn:0.8, dmg:24, rate:2100, bspd:10, reward:148, lead:.85, range:430, spread:.022, m:{ k:1.25, tur:'box', bl:5.2, br:0.15, wheels:7, camo:'rust', skirt:true } },
+  t_ace:{ form:'tank', tier:'ace', name:'Ace Tank', hp:155, v:17, turn:1.5, dmg:18, rate:1050, bspd:11, reward:225, lead:1, range:450, spread:.016, m:{ k:1.1, tur:'wedge', bl:5.6, br:0.13, wheels:7, camo:'black', skirt:true, pods:true } },
+  s_scout:{ form:'ship', tier:'scout', name:'Patrol Boat', hp:62, v:15, turn:0.8, dmg:6, rate:850, bspd:8.5, reward:46, lead:.7, range:430, spread:.028, m:{ L:24, B:2.9, fb:1.7, kind:'boat', col:'#7a5a50', tur:[-6.2], ts:0.62 } },
+  s_fighter:{ form:'ship', tier:'fighter', name:'Corvette', hp:135, v:12, turn:0.5, dmg:9, rate:900, bspd:9, reward:86, lead:.8, range:500, spread:.026, twin:true, m:{ L:48, B:4.6, fb:3.0, kind:'frig', col:'#80625a', tur:[-15,16], ts:1.1 } },
+  s_heavy:{ form:'ship', tier:'heavy', name:'Destroyer', hp:310, v:9.5, turn:0.36, dmg:16, rate:1100, bspd:9.5, reward:170, lead:.85, range:580, spread:.024, twin:true, m:{ L:84, B:6.8, fb:4.2, kind:'dest', col:'#735851', tur:[-28,-22,26], ts:1.5 } },
+  s_ace:{ form:'ship', tier:'ace', name:'Raider', hp:220, v:17, turn:0.6, dmg:16, rate:720, bspd:11, reward:240, lead:1, range:560, spread:.016, m:{ L:58, B:6.2, fb:3.5, kind:'stealth', col:'#3a2c2e', tur:[-18], ts:1.25, glow:'#ff4030' } },
 };
 
 /* ============================================================
@@ -1118,8 +1276,9 @@ function newProfile(){
     money:0, wave:1,
     plane:'kestrel', weapon:'mg77',
     loadout:['mg77'],
-    ammo:{ mg77: mg.box*3 },
-    ownedPlanes:{kestrel:true}, ownedWeapons:{mg77:true},
+    ammo:{ mg77: mg.box*3, tk37: wDef('tk37').box*3, sh40: wDef('sh40').box*3 },
+    ownedPlanes:{kestrel:true, badger:true, tern:true}, ownedWeapons:{mg77:true, tk37:true, sh40:true},
+    cls:'plane', g:{},
     up:{armor:0,tank:0,engine:0,cooling:0,sight:0,thirst:0,racks:0,scav:0},
     totalKills:0, sorties:0, best:0, rounds:0,
     fleet:[], flagship:0, cards:{}, warWins:0, warLosses:0, warWinsBy:{},
@@ -1130,7 +1289,7 @@ function newProfile(){
 function planeDef(){
   // during a war the player flies the fleet flagship, not the hangar plane
   if(S && S.war && S.war.flagDef) return S.war.flagDef;
-  return PLANES.find(p=>p.id===P.plane);
+  return vehDef(P.plane) || vehDef(CLS[P.cls||'plane'].start);
 }
 function wDef(id){ return WEAPONS.find(w=>w.id===id); }
 function weaponDef(){ return wDef(P.loadout&&P.loadout[0]) || wDef(P.weapon) || WEAPONS[0]; }
@@ -1146,7 +1305,7 @@ function canMount(w){ return mounted(w.cls).length < slotCap(w.cls); }
    Bulwark's rocket rails still bolted to a trainer. */
 function normalizeLoadout(){
   if(!Array.isArray(P.loadout)) P.loadout=[];
-  P.loadout = P.loadout.filter(id=>wDef(id) && P.ownedWeapons[id]);
+  P.loadout = P.loadout.filter(id=>wDef(id) && P.ownedWeapons[id] && wDef(id).for===(P.cls||'plane'));
   const keep=[];
   for(const cls of ['gun','ord']){
     let n=0;
@@ -1157,11 +1316,11 @@ function normalizeLoadout(){
   }
   // never leave the pilot with an empty aircraft
   if(!keep.length){
-    const fallback = P.loadout[0] || Object.keys(P.ownedWeapons).find(id=>wDef(id)&&wDef(id).cls==='gun') || 'mg77';
+    const fallback = P.loadout[0] || Object.keys(P.ownedWeapons).find(id=>wDef(id)&&wDef(id).cls==='gun'&&wDef(id).for===(P.cls||'plane')) || CLS[P.cls||'plane'].gun;
     if(wDef(fallback)) keep.push(fallback);
   }
   P.loadout = keep;
-  P.weapon = keep[0] || 'mg77';
+  P.weapon = keep[0] || CLS[P.cls||'plane'].gun;
 }
 
 /* ---- ammunition ---- */
@@ -1271,7 +1430,7 @@ function updateHUD(){
   $('hpBar').classList.toggle('low',hpP<.25);
   $('fuelBar').classList.toggle('low',fuP<.2);
   $('hudMoney').textContent=money(P.money+S.earned);
-  $('hudWave').textContent=S.arena?AMODS[S.arena.mod].name:S.learn?'Learn to Fly':(S.discovery?'Discovery Flight':('Sortie '+P.wave));
+  $('hudWave').textContent=S.arena?AMODS[S.arena.mod].name:S.learn?CLS[P.cls].learn:(S.discovery?(P.cls==='plane'?'Discovery Flight':'Discovery'):S.war?'War':('Sortie '+P.wave));
   if(S.learn){
     const tot=(typeof LEARN_STEPS!=='undefined')?LEARN_STEPS.length-1:5;
     $('hudLeft').textContent='Lesson '+Math.min((S.step||0)+1,tot)+'/'+tot;
@@ -1280,7 +1439,7 @@ function updateHUD(){
       const wing=S.allies?S.allies.length:0;
       $('hudLeft').textContent='Hostiles '+S.enemies.length+'  ·  Wing '+wing;
     } else {
-      $('hudLeft').textContent=S.arena?'Training Arena':'Bandits '+(S.enemies.length+S.spawnQueue.length);
+      $('hudLeft').textContent=S.arena?'Training Arena':'Enemies '+(S.enemies.length+S.spawnQueue.length);
     }
   }
 
@@ -1322,6 +1481,7 @@ let shopTab='planes';
 /* standalone aircraft draw on any context (used for thumbnails) */
 
 function renderShop(){
+  classTexts(); renderClassBars();
   $('hangarMoney').textContent=money(P.money);
   if(!previewItem || (previewItem.kind==='plane' && shopTab!=='planes' && shopTab!=='upgrades')){
     if(shopTab==='weapons'||shopTab==='ammo') setPreview('weapon', weaponDef());
@@ -1331,7 +1491,7 @@ function renderShop(){
   list.innerHTML='';
 
   if(shopTab==='planes'){
-    for(const [pi,p] of PLANES.entries()){
+    for(const [pi,p] of vehList(P.cls).entries()){
       const nOwned=planeCount(p.id), owned=nOwned>0, equipped=P.plane===p.id;
       const row=document.createElement('div'); row.className='item';
       row.appendChild(thumbFor('plane',p));
@@ -1340,9 +1500,9 @@ function renderShop(){
         <div class="statline">
           <span>HULL <b>${p.hp}</b></span>
           <span>SPEED <b>${p.speed.toFixed(1)}</b></span>
-          <span>TURN <b>${(p.turn*1000).toFixed(0)}</b></span>
-          <span>GUNS <b>${p.gslot}</b></span>
-          <span>PYLONS <b>${p.oslot}</b></span>
+          <span>TURN <b>${turnShown(p)}</b></span>
+          <span>${CLS[p.cls].gunN} <b>${p.gslot}</b></span>
+          <span>${CLS[p.cls].ordN} <b>${p.oslot}</b></span>
           <span>BOOST <b>${p.boost}s</b></span>
           <span>LOCK <b>${p.lock}s</b></span>
         </div>`;
@@ -1444,7 +1604,7 @@ function renderShop(){
   }
 
   if(shopTab==='weapons'){
-    for(const w of WEAPONS){
+    for(const w of WEAPONS.filter(w=>w.for===P.cls)){
       const owned=!!P.ownedWeapons[w.id], fitted=isMounted(w.id);
       const row=document.createElement('div'); row.className='item';
       row.appendChild(thumbFor('weapon',w));
@@ -1505,7 +1665,7 @@ function renderShop(){
   }
 
   if(shopTab==='ammo'){
-    const owned=WEAPONS.filter(w=>P.ownedWeapons[w.id]);
+    const owned=WEAPONS.filter(w=>P.ownedWeapons[w.id] && w.for===P.cls);
     // fitted weapons first — those are the ones that matter this sortie
     owned.sort((a,b)=>(isMounted(b.id)?1:0)-(isMounted(a.id)?1:0));
     for(const w of owned){
@@ -1579,7 +1739,8 @@ function renderShop(){
       g.fillText('LVL '+lv+'/'+u.max, 10, 22);
       row.appendChild(t);
       const mid=document.createElement('div');
-      mid.innerHTML=`<h3>${u.name}</h3><p>${u.desc}</p>
+      const ut=(UP_TXT[P.cls]||{})[u.id]||[u.name,u.desc];
+      mid.innerHTML=`<h3>${ut[0]}</h3><p>${ut[1]}</p>
         <div class="statline"><span>CURRENT <b>${lv?u.fmt(lv):'none'}</b></span>
         ${maxed?'':'<span>NEXT <b>'+u.fmt(lv+1)+'</b></span>'}</div>`;
       row.appendChild(mid);
@@ -1613,7 +1774,7 @@ function renderShop(){
   }).join(' · ') || '<b style="color:var(--rust)">no armament</b>';
 
   $('loadout').innerHTML =
-    `<b>${pd.name}</b> &nbsp; ${guns.length}/${pd.gslot} guns · ${ord.length}/${pd.oslot} pylons<br>` +
+    `<b>${pd.name}</b> &nbsp; ${guns.length}/${pd.gslot} ${CLS[pd.cls].gunN.toLowerCase()} · ${ord.length}/${pd.oslot} ${CLS[pd.cls].ordN.toLowerCase()}<br>` +
     `${names}<br>` +
     `Integrity <b>${maxHP()}</b> &nbsp; Fuel <b>${maxFuel()}</b> &nbsp; ` +
     `Speed <b>${(pd.speed*spdMul()).toFixed(2)}</b> &nbsp; Next: <b>Sortie ${P.wave}</b>`;
@@ -1649,6 +1810,7 @@ function renderRackBar(){
    ============================================================ */
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  try{ if(id && id!=='pauseScreen' && look.want) wantLook(false); if(id==='titleScreen' && P){ classTexts(); renderClassBars(); } }catch(e){}
   if(id){ $(id).classList.add('on'); $(id).scrollTop = 0; }
 }
 
@@ -1677,9 +1839,9 @@ function finishSortie(survived){
     P.wave++;
     const acc = S.shots? Math.round(S.hits/S.shots*100):0;
     $('debriefEyebrow').textContent='Sortie '+(P.wave-1)+' Complete';
-    $('debriefTitle').textContent='Airspace Clear';
+    $('debriefTitle').textContent={plane:'Airspace Clear',tank:'Ground Held',ship:'Waters Clear'}[P.cls];
     const rd=S.spent||0;
-    $('debriefText').textContent='All contacts destroyed. '+rd+' round'+(rd===1?'':'s')+' expended. Aircraft recovered and refuelled at the forward field — restock ammunition in the hangar. Clearance bonus paid.';
+    $('debriefText').textContent='All contacts destroyed. '+rd+' round'+(rd===1?'':'s')+' expended. Your '+CLS[P.cls].one+' is repaired and refuelled. Restock ammunition before the next one. Clearance bonus paid.';
     $('dKills').textContent=S.kills;
     $('dEarned').textContent=money(S.earned);
     $('dAcc').textContent=acc+'%';
@@ -1689,10 +1851,10 @@ function finishSortie(survived){
     // partial pay for what you managed
     const partial=Math.floor(S.earned*0.65);
     P.money+=partial;
-    $('downTitle').textContent = S.warn==='Fuel Starvation' ? 'Out of Fuel' : 'Shot Down';
+    $('downTitle').textContent = S.warn==='Fuel Starvation' ? 'Out of Fuel' : {plane:'Shot Down',tank:'Knocked Out',ship:'Sunk'}[P.cls];
     $('downText').textContent = S.warn==='Fuel Starvation'
-      ? 'The engine cut over open country. Salvage crews recovered most of your bounty — buy a bigger tank before the next tour.'
-      : 'Your aircraft broke up under fire. Salvage crews recovered most of your bounty from the wreck.';
+      ? 'The engine cut out. Salvage crews recovered most of your bounty — buy a bigger tank before the next tour.'
+      : 'Your '+CLS[P.cls].one+' was lost under fire. Salvage crews recovered most of your bounty from the wreck.';
     $('fSorties').textContent=P.sorties;
     $('fKills').textContent=P.totalKills;
     $('fBest').textContent=P.best;
@@ -1788,7 +1950,7 @@ function togglePause(){
       ? 'Ending the flight banks everything you earned out there.'
       : "Aborting forfeits this sortie's pay.");
   }
-  else if(mode==='paused'){ mode='flying'; show(null); cv.style.cursor='none'; last=performance.now(); if(S && (S.walk || (S.arena && S.arena.mod!=='plane'))) wantLook(true); }
+  else if(mode==='paused'){ mode='flying'; show(null); cv.style.cursor='none'; last=performance.now(); if(S && (S.walk || isG(S.plane))) wantLook(true); }
 }
 
 /* ============================================================
@@ -1848,6 +2010,7 @@ function hydrate(saved){
     best:       saved.best       ?? b.best,
     rounds:     saved.rounds     ?? 0,
     arena:      saved.arena,
+    cls:        saved.cls, g: saved.g,
     fleet:      Array.isArray(saved.fleet) ? saved.fleet.slice(0,20) : [],
     flagship:   saved.flagship   ?? 0,
     cards:      Object.assign({}, saved.cards||{}),
@@ -1868,6 +2031,7 @@ function hydrate(saved){
       const w=wDef(id); if(w) p.ammo[id]=w.box*3;
     }
   }
+  issueStarters(p);
   const prev=P; P=p;              // helpers below read the live profile
   normalizeLoadout();
   P=prev;
@@ -1935,6 +2099,14 @@ function esc(s){
 /* ---- send my score up ---- */
 /* Called after every sortie. Quiet on failure: being offline should
    never interrupt the game. */
+/* one set of numbers for each branch, and the overall ones the board started with */
+function classScores(){
+  const classes={}; for(const c in CLS){ const r=classRec(c); classes[c]={ best:r.best||0, totalKills:r.totalKills||0, sorties:r.sorties||0, wave:r.wave||1 }; }
+  const all=Object.values(classes);
+  return { best:Math.max(...all.map(r=>r.best)), totalKills:all.reduce((n,r)=>n+r.totalKills,0), sorties:all.reduce((n,r)=>n+r.sorties,0), wave:Math.max(...all.map(r=>r.wave)), classes };
+}
+let boardCls='all';
+function boardBest(){ return P ? (boardCls==='all' ? classScores().best : classRec(boardCls).best||0) : 0; }
 async function submitScore(){
   if(!currentUser || !P) return;
   try{
@@ -1943,10 +2115,7 @@ async function submitScore(){
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
         username:   currentUser,
-        best:       P.best       || 0,
-        totalKills: P.totalKills || 0,
-        sorties:    P.sorties    || 0,
-        wave:       P.wave       || 1,
+        ...classScores(),
       })
     }, 15000);
     boardSubmitQueued = false;
@@ -1959,11 +2128,16 @@ async function submitScore(){
 /* ---- open the board ---- */
 function openBoard(from){
   boardReturn = from || 'titleScreen';
-  $('boardMyBest').textContent = (P && P.best) ? P.best : 0;
+  boardCls = from==='hangarScreen' && P ? P.cls : boardCls;
+  drawBoardTabs();
   show('boardScreen');
   loadBoard();
 }
 
+function drawBoardTabs(){
+  document.querySelectorAll('[data-board]').forEach(b=>{ b.classList.toggle('on', b.dataset.board===boardCls); b.onclick=()=>{ if(boardLoading) return; boardCls=b.dataset.board; drawBoardTabs(); loadBoard(); }; });
+  $('boardMyBest').textContent = boardBest();
+}
 function boardStatus(text, kind){
   const el = $('boardStatus');
   el.textContent = text || '';
@@ -1998,14 +2172,16 @@ async function loadBoard(){
   try{
     if(boardSubmitQueued) await submitScore();
 
-    const q = currentUser ? '?limit=20&me='+encodeURIComponent(currentUser) : '?limit=20';
+    const q = '?limit=20&class='+boardCls+(currentUser ? '&me='+encodeURIComponent(currentUser) : '');
     const data = await apiFetch('/api/leaderboard'+q, null, BOARD_TIMEOUT);
 
     clearTimeout(slowWarn);
 
+    /* an older server.js does not know about the three branches */
+    if(boardCls!=='all' && data.class!==boardCls){ wrap.innerHTML='<div class="board-empty">The server needs the new server.js before it can show this board.</div>'; boardStatus('Old server version', 'bad'); return; }
     const top = data.top || [];
     if(!top.length){
-      wrap.innerHTML = '<div class="board-empty">No scores logged yet.<br>Fly a sortie and claim the top slot.</div>';
+      wrap.innerHTML = '<div class="board-empty">No scores here yet.<br>Finish a sortie and claim the top spot.</div>';
       boardStatus('Connected · 0 pilots on record', 'ok');
       return;
     }
@@ -2289,7 +2465,7 @@ function normalizeFleet(){
   // drop anything no longer owned, and trim duplicates past what is owned
   const seen={};
   P.fleet = P.fleet.filter(id=>{
-    if(!PLANES.some(p=>p.id===id)) return false;
+    if(!vehDef(id)) return false;
     seen[id]=(seen[id]||0)+1;
     return seen[id] <= typeCap(id);   // drops any 6th of a type from an old save
   }).slice(0,FLEET_MAX);
@@ -2302,13 +2478,13 @@ function normalizeFleet(){
    ============================================================ */
 const DIFFS = [
   { id:'recruit', name:'Recruit', fleet:5,  mul:1, scale:0.80,
-    desc:'A probing raid. Five aircraft, green pilots, nothing clever.' },
+    desc:'A probing raid. Five green crews, all the same kind as your flagship.' },
   { id:'veteran', name:'Veteran', fleet:10, mul:2, scale:1.00,
-    desc:'A real squadron. Ten aircraft that know what they are doing.' },
+    desc:'A real force. Ten crews, two kinds of enemy at once.' },
   { id:'ace',     name:'Ace',     fleet:15, mul:3, scale:1.30,
-    desc:'Fifteen hand-picked airframes. They will hunt your wingmen first.' },
+    desc:'Fifteen hand-picked crews. Planes, tanks and ships together.' },
   { id:'legend',  name:'Legend',  fleet:20, mul:5, scale:1.75,
-    desc:'Twenty aircraft and nowhere to hide. Bring everything you own.' },
+    desc:'Twenty of all three and nowhere to hide. Bring everything you own.' },
 ];
 function diffDef(id){ return DIFFS.find(d=>d.id===id) || DIFFS[0]; }
 
@@ -2359,8 +2535,8 @@ function endWar(won){
   $('warResEyebrow').textContent = d.name+' War';
   $('warResTitle').textContent = won ? 'Enemy Flagship Destroyed' : 'Flagship Lost';
   $('warResText').textContent = won
-    ? 'Their command aircraft went down and the rest of the formation broke. The field is yours.'
-    : 'Your command aircraft was shot out of the sky. What was left of the fleet withdrew.';
+    ? 'Their flagship is gone and the rest of them ran. The field is yours.'
+    : 'Your flagship was destroyed. What was left of the fleet withdrew.';
   $('wKills').textContent = S.kills;
   $('wEarned').textContent = money(pay);
   $('wLost').textContent = S.war.allyLost+'/'+S.war.allyStart;
@@ -2410,7 +2586,7 @@ function renderFleet(){
   /* owned planes you can still add */
   const pool=$('fleetPool'); pool.innerHTML='';
   let anyFree=false;
-  for(const p of PLANES){
+  for(const p of VEH){
     const free=planeFree(p.id);
     if(planeCount(p.id)<=0) continue;
     if(free>0) anyFree=true;
@@ -2418,7 +2594,7 @@ function renderFleet(){
     row.className='fleet-row'+(free<=0?' spent':'');
     const inFleet=(P.fleet||[]).filter(x=>x===p.id).length;
     const capped = inFleet>=WAR_TYPE_MAX;
-    row.innerHTML='<div class="fleet-nm">'+esc(p.name)+'</div>'
+    row.innerHTML='<div class="fleet-nm">'+esc(p.name)+' <span style="color:var(--paper-dark);font-size:.8em">'+CLS[p.cls].one+'</span></div>'
       + '<div class="fleet-st">HULL '+p.hp+' · SPD '+p.speed.toFixed(1)
       + ' · own '+planeCount(p.id)
       + ' · in fleet '+inFleet+'/'+WAR_TYPE_MAX
@@ -2433,21 +2609,21 @@ function renderFleet(){
     pool.appendChild(row);
   }
   if(!pool.children.length){
-    pool.innerHTML='<div class="board-empty">You own no aircraft yet.<br>Buy some in the hangar first.</div>';
+    pool.innerHTML='<div class="board-empty">You own no spare vehicles yet.<br>Buy some first.</div>';
   }
 
   /* the fleet itself */
   const list=$('fleetList'); list.innerHTML='';
   if(!fleetSize()){
-    list.innerHTML='<div class="board-empty">No aircraft assigned.<br>Add at least one to go to war.</div>';
+    list.innerHTML='<div class="board-empty">Nothing assigned.<br>Add at least one to go to war.</div>';
   }
   P.fleet.forEach((id,i)=>{
-    const p=PLANES.find(x=>x.id===id); if(!p) return;
+    const p=vehDef(id); if(!p) return;
     const isFlag=(i===P.flagship);
     const row=document.createElement('div');
     row.className='fleet-row'+(isFlag?' flag':'');
-    row.innerHTML='<div class="fleet-nm">'+(isFlag?'<span class="flagmark">FLAG</span>':'')+esc(p.name)+'</div>'
-      + '<div class="fleet-st">HULL '+p.hp+' · SPD '+p.speed.toFixed(1)+' · TURN '+(p.turn*1000).toFixed(0)+'</div>';
+    row.innerHTML='<div class="fleet-nm">'+(isFlag?'<span class="flagmark">FLAG</span>':'')+esc(p.name)+' <span style="color:var(--paper-dark);font-size:.8em">'+CLS[p.cls].one+'</span></div>'
+      + '<div class="fleet-st">HULL '+p.hp+' · SPD '+p.speed.toFixed(1)+' · TURN '+turnShown(p)+'</div>';
     const wrap=document.createElement('div'); wrap.className='fleet-btns';
     if(!isFlag){
       const f=document.createElement('button');
@@ -2468,7 +2644,7 @@ function renderFleet(){
     list.appendChild(row);
   });
 
-  const fd = fleetSize() ? PLANES.find(x=>x.id===P.fleet[P.flagship]) : null;
+  const fd = fleetSize() ? vehDef(P.fleet[P.flagship]) : null;
   $('fleetFlagName').textContent = fd ? fd.name : '—';
 }
 
@@ -2519,7 +2695,7 @@ function renderWarSetup(){
     row.onclick=()=>{ warDiff=d.id; renderWarSetup(); };
     box.appendChild(row);
   }
-  const fd = fleetSize() ? PLANES.find(x=>x.id===P.fleet[P.flagship]) : null;
+  const fd = fleetSize() ? vehDef(P.fleet[P.flagship]) : null;
   $('warFleetSize').textContent = fleetSize();
   $('warFlagName').textContent  = fd ? fd.name : 'none assigned';
   $('warCardName').textContent  = armedCard ? cardDef(armedCard).name : 'none armed';
@@ -6075,7 +6251,7 @@ function kitMuseum(){
   K.sign('MUSEUM OF FLIGHT',0,8.55+1.2,Z+0.3,20,2,0,'#16202a','#ffcf70',1.8);
   K.inside=true;
   for(let x=-X+5;x<X;x+=10) for(let i=0;i<n;i++){ const [z0,y0]=arc(-0.35,i),[z1,y1]=arc(-0.35,i+1), g=new THREE.BoxGeometry(0.25,0.25,Math.hypot(z1-z0,y1-y0)); g.rotateX(-Math.atan2(y1-y0,z1-z0)); g.translate(x,(y0+y1)/2,(z0+z1)/2); K.geo('plain',g,'#7f8b93'); }
-  for(const [id,x,z] of MUSEUM){ const pd=PLANES.find(p=>p.id===id); K.cyl('plain',x,0.1,z,6.6,6.6,0.12,'#394047',{ n:32 }); K.geo('plain',new THREE.TorusGeometry(6.6,0.06,5,40).rotateX(PI/2).translate(x,0.24,z),'#ffcf70',{ glow:1.6 });
+  for(const [id,x,z] of MUSEUM){ const pd=vehDef(id); K.cyl('plain',x,0.1,z,6.6,6.6,0.12,'#394047',{ n:32 }); K.geo('plain',new THREE.TorusGeometry(6.6,0.06,5,40).rotateX(PI/2).translate(x,0.24,z),'#ffcf70',{ glow:1.6 });
     K.box('wood',x-1,0.1,z+7.2,x+1,1.0,z+7.5,{ t:'#3a2a1e' }); K.sign(pd.name.toUpperCase(),x,1.45,z+7.4,2.8,0.7,0,'#14202a','#ffe6b0',1.3); K.sign('SPEED '+pd.speed.toFixed(1)+'   BOOST '+pd.boost+'s',x,0.95,z+7.55,2,0.3,0,'#2a3640','#cfe6f0',1.1); K.solids.push([x-1.1,0,z-4,x+1.1,3,z+4],[x-5,1.4,z-1.6,x+5,2.6,z+1.4]); K.lamp(x,8,z,14,'#fff2dc'); }
   K.models.push((site,inner)=>MUSEUM.forEach(([id,x,z])=>{ const m=buildModel(id,1); const b=new THREE.Box3().setFromObject(m); m.position.set(x,0.35-b.min.y,z); m.rotation.y=PI; inner.add(m); }));
   /* gallery along the back, reached by stairs or a lift */
@@ -6750,6 +6926,101 @@ function animateModel(mesh, throttle, dt, boosting){
 }
 
 /* ============================================================
+   TANKS AND SHIPS, BUILT IN CODE
+   Each one is made once, its parts welded into a handful of meshes,
+   then copied, so a battle full of them stays cheap to draw.
+   ============================================================ */
+const CAMOS = { olive:['#7c7a58','#4c5637','#3a3a2a','#a09a72'], desert:['#b8a27a','#8f7550','#d0bd94','#75603f'], forest:['#5f6d48','#36432c','#6f5c3c','#26301f'], grey:['#7d8488','#575f64','#979da0','#474d52'],
+  white:['#d9dee2','#b7c0c8','#eef1f3','#98a4ae'], black:['#24262b','#17181c','#30333a','#0f1013'], red:['#8a5a46','#5c3a30','#a37a5c','#3f2a26'], rust:['#74523f','#4a342c','#8c6a50','#30241f'] };
+const AMAT={}, _camoT={};
+function camoTex(pal){ if(_camoT[pal]) return _camoT[pal]; const [b0,...rest]=CAMOS[pal]||CAMOS.olive, c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), r=rng(515+pal.length*31); x.fillStyle=b0; x.fillRect(0,0,256,256);
+  for(const q of rest) for(let k=0;k<9;k++){ const a=r()*256,b=r()*256; x.fillStyle=q; for(const ox of [-256,0,256]) for(const oy of [-256,0,256]){ x.beginPath(); for(let i=0;i<9;i++){ const t=i/9*6.283, s=16+((k*7+i*13)%17)*1.7; x.lineTo(a+ox+Math.cos(t)*s*1.5,b+oy+Math.sin(t)*s); } x.fill(); } }
+  for(let i=0;i<2600;i++){ x.fillStyle=r()<0.6?'rgba(0,0,0,.10)':'rgba(255,255,255,.07)'; const q=1+r()*2.5; x.fillRect(r()*256,r()*256,q,q); } for(let i=0;i<60;i++){ x.fillStyle='rgba(60,40,25,.13)'; x.fillRect(r()*256,r()*256,1.4,8+r()*26); }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.encoding=THREE.sRGBEncoding; t.repeat.set(0.22,0.22); t.anisotropy=4; return _camoT[pal]=t; }
+let _plate=null;
+function plateTex(){ if(_plate) return _plate; const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), r=rng(77); x.fillStyle='#f4f4f4'; x.fillRect(0,0,256,256); for(let j=0;j<4;j++){ const v=236+r()*18|0; x.fillStyle=`rgb(${v},${v},${v})`; x.fillRect(0,j*64,256,62); x.fillStyle='rgba(0,0,0,.20)'; x.fillRect(0,j*64+62,256,2); x.fillRect(((j%2)*64+40)%256,j*64,1.5,64); x.fillRect(((j%2)*64+168)%256,j*64,1.5,64); }
+  for(let i=0;i<40;i++){ x.fillStyle='rgba(110,60,30,'+(0.05+r()*0.14)+')'; x.fillRect(r()*256,r()*256,1.5+r()*2,10+r()*40); } for(let i=0;i<1600;i++){ x.fillStyle=r()<0.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.08)'; x.fillRect(r()*256,r()*256,2,2); }
+  _plate=new THREE.CanvasTexture(c); _plate.wrapS=_plate.wrapT=THREE.RepeatWrapping; _plate.encoding=THREE.sRGBEncoding; _plate.repeat.set(0.12,0.12); _plate.anisotropy=4; return _plate; }
+function amat(k){ if(AMAT[k]) return AMAT[k]; const S_=(c,r,m,o)=>new THREE.MeshStandardMaterial(Object.assign({ color:new THREE.Color(c).convertSRGBToLinear(), roughness:r, metalness:m, envMapIntensity:0.55 },o||{})), [a,b]=k.split(':');
+  return AMAT[k] = a==='camo' ? new THREE.MeshStandardMaterial({ map:camoTex(b), roughness:b==='black'?0.5:0.82, metalness:0.15, envMapIntensity:0.45 }) : a==='hull' ? S_(b,0.62,0.22,{ map:plateTex(), side:THREE.DoubleSide }) : a==='glow' ? new THREE.MeshBasicMaterial({ color:new THREE.Color(b).multiplyScalar(1.7), toneMapped:false })
+    : k==='track' ? S_('#2b2a28',0.9,0.3) : k==='steel' ? S_('#4a4d50',0.45,0.8) : k==='red' ? S_('#7a2a22',0.7,0.1,{ side:THREE.DoubleSide }) : k==='deck' ? S_('#5a5f5e',0.88,0.08,{ map:plateTex(), side:THREE.DoubleSide }) : k==='white' ? S_('#d9dee0',0.55,0.1) : k==='wood' ? S_('#a98d68',0.85,0) : k==='orange' ? S_('#c8662a',0.6,0.1) : k==='glass' ? S_('#0f1c26',0.1,0.7) : k==='burnt' ? S_('#1a1715',0.95,0.1,{ side:THREE.DoubleSide }) : S_('#222426',0.7,0.4,{ side:THREE.DoubleSide }); }
+function bev(shapePts, depth, b){ const s=new THREE.Shape(); shapePts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1])); s.closePath(); return new THREE.ExtrudeGeometry(s,{ depth:depth-b*2, bevelEnabled:true, bevelSize:b, bevelThickness:b, bevelSegments:2, curveSegments:8 }).translate(0,0,-depth/2+b); }
+/* weld every mesh hanging off a node into one per material */
+function weld(node){
+  const by=new Map(); for(const c of node.children.slice()){ if(c.isMesh){ if(!by.has(c.material)) by.set(c.material,[]); by.get(c.material).push(c); node.remove(c); } else if(c.isGroup) weld(c); }
+  for(const [mat,list] of by){ const Pp=[],Nn=[],U=[],I=[]; const v=new THREE.Vector3(), nm=new THREE.Matrix3(); for(const m of list){ m.updateMatrix(); nm.getNormalMatrix(m.matrix); const g=m.geometry, base=Pp.length/3, p=g.attributes.position, n=g.attributes.normal; for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(m.matrix); Pp.push(v.x,v.y,v.z); const x=v.x,y=v.y,z=v.z; v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize(); Nn.push(v.x,v.y,v.z); const ax=Math.abs(v.x),ay=Math.abs(v.y),az=Math.abs(v.z); if(ay>=ax&&ay>=az) U.push(x,z); else if(ax>=az) U.push(z,y); else U.push(x,y); } if(g.index) for(const i of g.index.array) I.push(base+i); else for(let i=0;i<p.count;i++) I.push(base+i); }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); node.add(new THREE.Mesh(g,mat)); }
+}
+const VMODEL={};
+function groundModel(id, form, spec){
+  const key=form+':'+id; if(!VMODEL[key]){ const g=form==='tank'?tankModel(spec):shipModel(spec); weld(g); VMODEL[key]=g; }
+  const g=VMODEL[key].clone(true), U={ turrets:[],guns:[],alt:VMODEL[key].alt||[],form }; g.traverse(o=>{ if(o.name==='turret') U.turrets.push(o); else if(o.name==='gun'){ U.guns.push(o); } else if(o.name==='radar') U.radar=o; });
+  U.guns.forEach((o,i)=>{ o.userData={ z:o.position.z, kick:0, muzzle:VMODEL[key].muz[i] }; }); U.len=VMODEL[key].len; g.userData=U; return g;
+}
+function buildVehicle(id, q){ const d=vehDef(id); return !d||d.cls==='plane' ? buildModel(id,q) : groundModel(id,d.cls,d.m); }
+
+function tankModel(s){
+  const root=new THREE.Group(), g=root, C='camo:'+s.camo, add=(geo,m,x,y,z,to)=>{ const q=new THREE.Mesh(geo,amat(m)); q.position.set(x||0,y||0,z||0); (to||g).add(q); return q; }, cylX=(r,w,n)=>new THREE.CylinderGeometry(r,r,w,n||18).rotateZ(Math.PI/2);
+  const W=s.wheels||0, long=s.wheels>=7?1.0:s.wheels===6?0.94:0.86;
+  /* hull, seen from the side: the nose slopes; x of the shape is forward */
+  const modern=s.tur==='wedge'||s.tur==='flat', H=modern?1.5:1.66;
+  add(bev(modern?[[3.7,1.0],[2.5,0.5],[-3.1,0.5],[-3.45,0.9],[-3.35,H],[1.1,H]]:[[3.35,1.2],[2.4,0.55],[-3.1,0.55],[-3.4,0.95],[-3.3,H],[1.7,H]],2.2,0.05).scale(long,1,1).rotateY(Math.PI/2),C);
+  if(s.hover){
+    for(const q of [-1,1]){ add(bev([[3.5,0.75],[2.7,0.42],[-3.0,0.42],[-3.5,0.8],[-3.3,1.35],[2.4,1.35]],0.95,0.09).rotateY(Math.PI/2),C,q*1.55); add(new THREE.BoxGeometry(0.72,0.05,5.4),'glow:'+s.glow,q*1.55,0.38,0); add(new THREE.BoxGeometry(0.04,0.07,4.6),'glow:'+s.glow,q*2.05,0.98,0.1); add(new THREE.CylinderGeometry(0.34,0.28,0.5,18).rotateX(Math.PI/2),'steel',q*1.5,0.95,3.5); add(new THREE.CylinderGeometry(0.24,0.24,0.06,18).rotateX(Math.PI/2),'glow:'+s.glow,q*1.5,0.95,3.76); }
+  } else for(const q of [-1,1]){
+    const tr=new THREE.Shape(); tr.moveTo(-2.9,0.02); tr.lineTo(2.3,0.02); tr.quadraticCurveTo(3.0,0.1,3.45,0.72); tr.quadraticCurveTo(3.6,1.15,3.1,1.22); tr.lineTo(-3.1,1.2); tr.quadraticCurveTo(-3.6,1.1,-3.5,0.7); tr.quadraticCurveTo(-3.3,0.1,-2.9,0.02);
+    add(new THREE.ExtrudeGeometry(tr,{ depth:0.6,bevelEnabled:true,bevelSize:0.03,bevelThickness:0.03,bevelSegments:1 }).translate(0,0,-0.3).scale(long,1,1).rotateY(Math.PI/2),'track',q*1.42);
+    for(let i=0;i<26;i++){ const z=(-2.9+i*0.23)*long; add(new THREE.BoxGeometry(0.66,0.05,0.09),'track',q*1.42,0.0,z); if(z>-3*long) add(new THREE.BoxGeometry(0.66,0.05,0.09),'track',q*1.42,1.26,z); }
+    const wr=Math.min(0.42,2.35*long/W+0.02); for(let i=0;i<W;i++){ const z=(-2.4+4.8*i/(W-1))*long; add(cylX(wr,0.14),C,q*1.78,wr+0.05,z); add(cylX(wr*0.72,0.17),'track',q*1.775,wr+0.05,z); add(cylX(wr*0.5,0.2),C,q*1.775,wr+0.05,z); add(cylX(0.1,0.24,10),'steel',q*1.79,wr+0.05,z); }
+    add(cylX(0.3,0.16),'steel',q*1.78,0.78,-3.02*long); add(cylX(0.33,0.16),'steel',q*1.78,0.74,3.0*long); if(!s.skirt) for(let i=0;i<3;i++) add(cylX(0.13,0.14,10),'steel',q*1.78,1.08,(-1.5+i*1.5)*long);
+    if(s.skirt) for(let i=0;i<5;i++) add(new THREE.BoxGeometry(0.05,0.6,1.2*long),C,q*1.86,1.1,(-2.5+i*1.25)*long);
+    add(new THREE.BoxGeometry(0.78,0.06,6.8*long),C,q*1.46,1.4,0); add(new THREE.BoxGeometry(0.78,0.05,0.5).rotateX(0.5),C,q*1.46,1.29,-3.55*long); add(new THREE.BoxGeometry(0.5,0.3,1.4),C,q*1.5,1.58,1.5*long); add(new THREE.CylinderGeometry(0.11,0.13,0.14,14).rotateX(Math.PI/2),'white',q*0.95,1.36,-2.6*long); add(new THREE.CylinderGeometry(0.1,0.1,0.9,10).rotateX(Math.PI/2),'steel',q*0.75,1.3,3.5*long);
+  }
+  for(let i=0;i<8;i++) add(new THREE.BoxGeometry(1.7,0.04,0.09),'track',0,H+0.03,(1.7+i*0.18)*long); add(new THREE.BoxGeometry(0.55,0.05,0.5),C,0.6,H-0.02+(modern?-0.2:0),-1.9*long); for(const q of [-1,1]) add(new THREE.TorusGeometry(0.11,0.035,6,12),'steel',q*0.55,0.85,-3.25*long);
+  if(!s.hover&&!s.pods) add(new THREE.CylinderGeometry(0.24,0.24,1.9,14).rotateZ(Math.PI/2),C,0,H+0.1,3.35*long);
+  const tu=new THREE.Group(); tu.name='turret'; tu.position.set(0,H,-0.1); g.add(tu); let gy=0.4,gz=-1.5; const T=(geo,m,x,y,z)=>add(geo,m,x,y,z,tu);
+  if(s.tur==='round'){ const pr=[[0.01,0.86],[0.55,0.84],[0.95,0.7],[1.18,0.42],[1.24,0.08],[1.12,0]].reverse().map(p=>new THREE.Vector2(p[0],p[1])); T(new THREE.LatheGeometry(pr,30).scale(1,1,1.22),C,0,0,0.1); T(new THREE.CylinderGeometry(0.4,0.44,0.24,18),C,0.4,0.92,0.35); T(new THREE.CylinderGeometry(0.3,0.3,0.05,18),'steel',0.4,1.05,0.35); T(new THREE.BoxGeometry(1.2,0.4,0.6),C,0,0.4,1.55); gz=-1.25; }
+  else if(s.tur==='box'){ T(bev([[-0.72,-1.75],[0.72,-1.75],[1.35,-0.7],[1.32,1.3],[0.95,1.95],[-0.95,1.95],[-1.32,1.3],[-1.35,-0.7]],0.82,0.13).rotateX(Math.PI/2).translate(0,0.41,0),C); T(new THREE.BoxGeometry(1.9,0.42,0.7),C,0,0.42,2.15); T(new THREE.CylinderGeometry(0.42,0.46,0.24,18),C,0.6,0.92,0.3); T(new THREE.CylinderGeometry(0.31,0.31,0.05,18),'steel',0.6,1.05,0.3); T(new THREE.CylinderGeometry(0.32,0.32,0.08,16),C,-0.6,0.86,0.45); }
+  else { const lo=s.tur==='flat'?0.62:0.78, wd=s.tur==='flat'?1.75:1.55; T(bev([[-0.5,-2.35],[0.5,-2.35],[wd,-0.75],[wd,1.5],[1.15,2.35],[-1.15,2.35],[-wd,1.5],[-wd,-0.75]],lo*0.62,0.12).rotateX(Math.PI/2).translate(0,lo*0.31,0),C); T(bev([[-0.45,-1.7],[0.45,-1.7],[wd*0.78,-0.5],[wd*0.8,1.5],[0.9,2.1],[-0.9,2.1],[-wd*0.8,1.5],[-wd*0.78,-0.5]],lo*0.5,0.1).rotateX(Math.PI/2).translate(0,lo*0.78,0),C); T(new THREE.CylinderGeometry(0.36,0.4,0.16,18),C,0.55,lo+0.12,0.5); T(new THREE.BoxGeometry(0.42,0.36,0.5),C,-0.65,lo+0.2,-0.35); T(new THREE.BoxGeometry(0.3,0.2,0.02),'glass',-0.65,lo+0.24,-0.61); T(new THREE.BoxGeometry(2.0,0.4,0.6),'track',0,lo*0.6,2.55); gy=lo*0.55; gz=-2.1; if(s.glow) for(const q of [-1,1]) T(new THREE.BoxGeometry(0.03,0.06,1.7),'glow:'+s.glow,q*(wd+0.02),lo*0.45,0.4); }
+  for(const q of [-1,1]) for(let i=0;i<3;i++) T(new THREE.CylinderGeometry(0.055,0.055,0.28,8).rotateX(-0.8),'steel',q*1.3,0.55,-0.1+i*0.18); T(new THREE.CylinderGeometry(0.012,0.02,2.3,5),'steel',-0.95,1.7,1.5); T(new THREE.CylinderGeometry(0.03,0.03,1.0,8).rotateX(Math.PI/2),'steel',0.55,1.25,-0.3); T(new THREE.BoxGeometry(0.11,0.15,0.45),'track',0.55,1.25,0.3);
+  if(s.pods) for(const q of [-1,1]){ T(bev([[-0.8,0],[0.8,0],[0.8,0.6],[-0.8,0.6]],0.75,0.06).rotateY(Math.PI/2),C,q*1.95,0.35,0.6); for(let i=0;i<4;i++) T(new THREE.CylinderGeometry(0.13,0.13,0.06,12).rotateX(Math.PI/2),'track',q*1.95+(i%2-0.5)*0.34,0.5+(i>1?0.28:0),-0.24); }
+  const gu=new THREE.Group(); gu.name='gun'; gu.position.set(0,gy,gz); tu.add(gu); const bl=s.bl, r=s.br; add(new THREE.BoxGeometry(s.twin?1.3:0.72,0.5,0.6),C,0,0,0.1,gu); for(const o of s.twin?[-0.36,0.36]:[0]){ const br=(a,b,l,z,m)=>add(new THREE.CylinderGeometry(a,b,l,16).rotateX(Math.PI/2),m,o,0,z,gu); br(r,r*1.25,bl,-bl/2,C); br(r*1.6,r*1.6,bl*0.16,-bl*0.55,C); br(r*1.4,r*1.4,0.32,-bl-0.05,'steel'); if(s.glow) for(let i=0;i<3;i++) add(new THREE.TorusGeometry(r*1.5,0.03,6,16),'glow:'+s.glow,o,0,-bl*(0.7+i*0.1),gu); }
+  root.children.forEach(c=>{ c.position.multiplyScalar(1); }); const k=s.k, top=new THREE.Group(); top.add(root); root.scale.setScalar(k); top.muz=[(s.twin?[[-0.36,0,-bl-0.3],[0.36,0,-bl-0.3]]:[[0,0,-bl-0.3]])]; top.alt=(s.pods?[[-1.95,H+0.6,-0.4],[1.95,H+0.6,-0.4]]:[[0.9,H+0.7,1.5],[-0.9,H+0.7,1.5]]).map(a=>a.map(v=>v*k)); top.len=7*k; return top;
+}
+
+function shipModel(s){
+  const g=new THREE.Group(), HC='hull:'+s.col, add=(geo,m,x,y,z,to)=>{ const q=new THREE.Mesh(geo,amat(m)); q.position.set(x||0,y||0,z||0); (to||g).add(q); return q; };
+  const Ln=s.L, B=s.B, fb=s.fb, st=s.kind==='stealth', M=26, u=B/3.7, f0=fb/2.7;
+  const beam=t=>B*Math.pow(Math.sin(Math.min(1,t*(Ln>45?2.3:1.75)+0.02)*Math.PI/2),st?0.9:0.72)*(t>0.85?1-(t-0.85)*0.9:1), sheer=t=>fb+(st?0.35:0.62)*fb*Math.pow(1-t,2.6), rake=(t,y)=>(st?-0.7:0.55)*(1-t)*(1-t)*y*(Ln>45?1.3:1), dY=z=>sheer((z+Ln/2)/Ln);
+  const loft=(ys,mat,ox,sc)=>{ const Pp=[],I=[],K=ys.length; for(let i=0;i<=M;i++){ const t=i/M, z=-Ln/2+t*Ln, b=beam(t)*(sc||1), top=sheer(t); ys.forEach(f=>{ const [y,k]=f(t,top); Pp.push((ox||0)-b*k,y,z*(sc?0.72:1)-rake(t,y), (ox||0)+b*k,y,z*(sc?0.72:1)-rake(t,y)); }); }
+    for(let i=0;i<M;i++) for(let j=0;j<K-1;j++){ const a=(i*K+j)*2,c=a+2,b=a+K*2,d=b+2; I.push(a,b,c,b,d,c); I.push(a+1,c+1,b+1,b+1,c+1,d+1); } const e=M*K*2; for(let j=0;j<K-1;j++) I.push(e+j*2,e+j*2+1,e+j*2+2,e+j*2+1,e+j*2+3,e+j*2+2); const q=new THREE.BufferGeometry(); q.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3)); q.setIndex(I); q.computeVertexNormals(); return add(q,mat); };
+  const deckOf=(ox,sc)=>{ const Pp=[],I=[]; for(let i=0;i<=M;i++){ const t=i/M,y=sheer(t)-0.1,z=(-Ln/2+t*Ln)*(sc?0.72:1)-rake(t,y),b=beam(t)*0.985*(sc||1)*(st?0.86:1); Pp.push((ox||0)-b,y,z,(ox||0)+b,y,z); } for(let i=0;i<M;i++){ const a=i*2; I.push(a,a+2,a+1,a+1,a+2,a+3); } const q=new THREE.BufferGeometry(); q.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3)); q.setIndex(I); q.computeVertexNormals(); add(q,s.kind==='batt'||s.kind==='boat'?'wood':'deck'); };
+  const side=st?[()=>[0.4*f0,0.95],(t,h)=>[h*0.35,1],(t,h)=>[h,0.86]]:[()=>[0.4*f0,0.82],(t,h)=>[h*0.6,0.92],(t,h)=>[h,1]];
+  const hull=(ox,sc)=>{ loft([()=>[-1.6*f0,0.12],()=>[-1.2*f0,0.55],()=>[0.15*f0,0.8]],'red',ox,sc); loft([()=>[0.15*f0,0.8],()=>[0.4*f0,st?0.95:0.82]],'dark',ox,sc); loft(side,HC,ox,sc); deckOf(ox,sc); };
+  hull(0); if(s.tri3) for(const q of [-1,1]){ hull(q*B*1.9,0.34); add(new THREE.BoxGeometry(B*1.5,0.5,Ln*0.3),HC,q*B*1.2,fb*0.86,Ln*0.08); }
+  const block=(w,h,d,y,z,m,sl)=>add(bev([[-d/2,0],[d/2,0],[d/2-(sl||0.2),h],[-d/2+(sl||0.2)*1.6,h]],w,0.08).rotateY(Math.PI/2),m||HC,0,y,z), glass=(w,h,y,z)=>add(new THREE.BoxGeometry(w,h,0.1),'glass',0,y,z);
+  const cyl=(a,b,h,m,x,y,z,n,ax)=>add(new THREE.CylinderGeometry(a,b,h,n||14).scale(1,1,ax||1),m,x,y,z), ports=(w,y,z0,z1,n)=>{ for(const q of [-1,1]) for(let i=0;i<n;i++) add(new THREE.CylinderGeometry(0.16,0.16,0.06,10).rotateZ(Math.PI/2),'glass',q*w/2,y,z0+(z1-z0)*i/Math.max(1,n-1)); };
+  const radar=(w,x,y,z)=>{ const r=new THREE.Group(); r.name='radar'; r.position.set(x,y,z); g.add(r); add(new THREE.BoxGeometry(w,w*0.2,w*0.08),'white',0,0,0,r); add(new THREE.CylinderGeometry(0.08,0.12,0.5,8),'steel',0,-0.3,0,r); };
+  const mast=(y,z,h,k)=>{ cyl(0.07*k,0.17*k,h,HC,0,y+h/2,z,8); for(const q of [-1,1]){ const m=cyl(0.05*k,0.09*k,h*0.8,HC,q*0.5*k,y+h*0.38,z+0.6*k,6); m.rotation.set(0.16,0,q*0.13); } for(const e of [0.62,0.82]) add(new THREE.BoxGeometry(2.3*k*(1.4-e),0.07*k,0.07*k),HC,0,y+h*e,z); }, funnel=(y,z,h,k)=>{ const m=cyl(0.75*k,0.95*k,h,HC,0,y+h/2,z,20,1.35); m.rotation.x=0.07; const c=cyl(0.78*k,0.78*k,0.5*k,'dark',0,y+h,z+h*0.035,20,1.35); c.rotation.x=0.07; };
+  const D=dY(0); let topY=D+5;
+  if(s.kind==='boat'){ block(B*1.25,1.5,5.4,D-0.1,1.2,HC,0.25); block(B*1.05,1.35,2.7,D+1.35,0,HC,0.45); glass(B*0.98,0.55,D+2.2,-1.13); add(new THREE.BoxGeometry(B*1.2,0.09,2.7),'white',0,D+2.75,0.1); mast(D+2.7,0.7,2.8,0.7); radar(1.2,0,D+5.7,0.55); ports(B*1.25,D+0.8,-0.6,3.2,4); add(new THREE.BoxGeometry(1.5,0.7,1.8),'wood',0,D+0.3,6.6); topY=D+3; }
+  else if(s.kind==='gun'){ block(5,2.3,11,D-0.1,1.5,HC,0.3); block(4.2,2.1,5,D+2.2,-1.4,HC,0.5); glass(4,0.75,D+3.5,-3.42); add(new THREE.BoxGeometry(4.8,0.12,5.2),'white',0,D+4.3,-1.2); funnel(D+2.1,4.2,2.6,1); mast(D+4.3,0.4,5.2,1); radar(2.3,0,D+8.7,0.1); add(new THREE.SphereGeometry(0.55,16,12),'white',0,D+4.9,-2.3); ports(5,D+1.2,-2.5,5.5,6); }
+  else if(s.kind==='batt'){ block(B*1.3,3.2,Ln*0.42,D-0.1,2,HC,0.5); block(B*0.95,3,Ln*0.2,D+3,-6,HC,0.8); for(let i=0;i<5;i++){ const w=B*(0.72-i*0.07); block(w,2.4,w*1.15,D+6+i*2.35,-9,HC,0.3); glass(w*0.9,0.6,D+7.5+i*2.35,-9-w*0.56); add(new THREE.BoxGeometry(w*1.18,0.14,w*1.3),'white',0,D+8.35+i*2.35,-9); } mast(D+17.7,-8.4,7,1.3); radar(4.4,0,D+23.6,-8.8); funnel(D+3,3.5,8.5,2.5); funnel(D+3,12,7.5,2.2); for(const q of [-1,1]) for(let i=0;i<4;i++){ add(new THREE.CylinderGeometry(0.9,1,1.0,16),HC,q*B*0.72,D+3.6,-3+i*6); add(new THREE.SphereGeometry(0.95,16,10,0,6.3,0,1.6),HC,q*B*0.72,D+4.1,-3+i*6); for(const e of [-0.25,0.25]) add(new THREE.CylinderGeometry(0.08,0.1,2.6,8).rotateZ(q*Math.PI/2),'steel',q*(B*0.72+1.7),D+4.5,-3+i*6+e); } mast(D+3,18,9,1.1); ports(B*1.3,D+1.6,-18,22,16); topY=D+16; }
+  else if(st){ const w=B*1.35, L2=Ln*0.42; const sh=(w0,w1,h,l0,l1,y,z)=>{ const a=w0/2,b=w1/2,p=l0/2,q=l1/2, V=[[-a,0,-p],[a,0,-p],[a,0,p],[-a,0,p],[-b,h,-q],[b,h,-q],[b,h,q],[-b,h,q]], F=[[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0],[4,7,6,5]], P3=[]; for(const f of F) for(const i of [0,1,2,0,2,3]) P3.push(...V[f[i]]); const e=new THREE.BufferGeometry(); e.setAttribute('position',new THREE.Float32BufferAttribute(P3,3)); e.computeVertexNormals(); add(e,HC,0,y,z); };
+    sh(w,w*0.66,3.4*u*0.75,L2,L2*0.82,D-0.1,Ln*0.04); sh(w*0.62,w*0.3,3.4*u*0.7,L2*0.5,L2*0.26,D-0.1+3.4*u*0.75,-Ln*0.02); const wy=D+3.4*u*0.75*0.72; const gl=add(new THREE.BoxGeometry(w*0.5,0.5*u,0.12),'glass',0,D+3.4*u*0.75+0.8*u,-Ln*0.02-L2*0.215); gl.rotation.x=-0.5; sh(w*0.2,w*0.06,3.2*u*0.8,2.4*u,1*u,D+3.4*u*1.42,0); for(const q of [-1,1]){ const e=add(new THREE.BoxGeometry(0.08,0.16*u,L2*0.86),'glow:'+s.glow,q*w*0.385,wy,Ln*0.04); e.rotation.z=q*0.1; add(new THREE.BoxGeometry(0.1,0.14*u,Ln*0.5),'glow:'+s.glow,q*B*0.985,fb*0.36,Ln*0.1); } add(new THREE.CylinderGeometry(u*0.7,u*0.55,1.2,20).rotateX(Math.PI/2),'glow:'+s.glow,0,0.6,Ln/2+0.3); for(let i=0;i<8;i++) add(new THREE.BoxGeometry(0.8*u,0.08,0.8*u),'dark',(i%2-0.5)*1.1*u,D-0.02+3.4*u*0.75,Ln*0.08+Math.floor(i/2)*1.05*u); topY=D+3.4*u; }
+  else { const big=s.kind==='dest', L2=Ln*(big?0.4:0.36); block(B*1.3,2.5*Math.sqrt(u),L2,D-0.1,big?2:1,HC,0.4); const y1=D-0.1+2.5*Math.sqrt(u), z1=-L2*0.33+(big?2:1); block(B*1.1,2.4*Math.sqrt(u),L2*0.36,y1,z1,HC,0.6); const y2=y1+2.4*Math.sqrt(u); block(B*0.85,2.1*Math.sqrt(u),L2*0.24,y2,z1-0.6,HC,0.6); glass(B*0.8,0.8,y2+1.2*Math.sqrt(u),z1-0.6-L2*0.115); for(const q of [-1,1]) add(new THREE.BoxGeometry(0.08,0.7,L2*0.13),'glass',q*B*0.43,y2+1.2*Math.sqrt(u),z1-0.8); add(new THREE.BoxGeometry(B*1.0,0.13,L2*0.27),'white',0,y2+2.15*Math.sqrt(u),z1-0.5); const y3=y2+2.1*Math.sqrt(u); mast(y3,z1+0.6,5.6*Math.sqrt(u),1.15*Math.sqrt(u)); radar(2.6*Math.sqrt(u),0,y3+4.9*Math.sqrt(u),z1+0.2); add(new THREE.SphereGeometry(0.75*Math.sqrt(u),18,12),'white',0,y3+0.7,z1-1.6); funnel(y1,z1+L2*0.36,3.6*Math.sqrt(u),1.15*Math.sqrt(u)); if(big){ funnel(y1,z1+L2*0.62,3.3*Math.sqrt(u),1.1*Math.sqrt(u)); mast(y1,z1+L2*0.78,5,1.1); }
+    for(const q of [-1,1]) for(let i=0;i<4;i++){ const m=add(new THREE.CylinderGeometry(0.26*u,0.26*u,3.2,12).rotateX(Math.PI/2),'dark',q*(0.35+(i%2)*0.55)*u,y1+0.5*u+(i>1?0.55*u:0),z1+L2*0.52); m.rotation.y=q*0.5; } for(const q of [-1,1]) for(let i=0;i<2;i++){ const b=add(new THREE.SphereGeometry(0.5*u,14,10).scale(1,2.3,1),'orange',q*B*0.72,D+1.1*u,(big?6:4)+i*3.4*u); b.rotation.x=Math.PI/2; } ports(B*1.3,D+1.3,-L2*0.42,L2*0.42,big?14:9); if(s.heli){ add(new THREE.CylinderGeometry(B*0.68,B*0.68,0.05,30),'dark',0,dY(Ln*0.36)-0.02,Ln*0.36); add(new THREE.TorusGeometry(B*0.52,0.1,6,30).rotateX(Math.PI/2),'white',0,dY(Ln*0.36)+0.02,Ln*0.36); for(const e of [[-0.22,0,0.09,0.55],[0.22,0,0.09,0.55],[0,0,0.36,0.09]]) add(new THREE.BoxGeometry(e[2]*B,0.05,e[3]*B),'white',e[0]*B,dY(Ln*0.36)+0.03,Ln*0.36); block(B*1.1,2.6,5,D-0.1,Ln*0.22,HC,0.2); } topY=y2; }
+  /* guard rails round the deck */
+  if(!st){ const line=[], N=Ln>45?36:M; for(const q of [-1,1]) for(let i=1;i<N;i++){ const f=t=>{ const y=sheer(t); return [q*beam(t)*0.96,y,-Ln/2+t*Ln-rake(t,y)]; }, a=f(i/N),b=f((i+1)/N); line.push(a[0],a[1],a[2],a[0],a[1]+0.95,a[2], a[0],a[1]+0.95,a[2],b[0],b[1]+0.95,b[2], a[0],a[1]+0.5,a[2],b[0],b[1]+0.5,b[2]); } const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(line,3)); g.add(new THREE.LineSegments(lg,shipModel.lm||(shipModel.lm=new THREE.LineBasicMaterial({ color:0xaeb8be })))); }
+  for(const q of [-1,1]) add(new THREE.BoxGeometry(0.12,0.9,0.5).rotateX(0.3),'dark',q*beam(0.09)*0.98,sheer(0.09)*0.75,-Ln/2+0.09*Ln-1.2);
+  /* turrets: later ones sit higher so they can fire over the first */
+  const muz=[], k=s.ts; s.tur.forEach((z,i)=>{ const over=(i>0&&Math.abs(z-s.tur[i-1])<Ln*0.11&&z<0||i<s.tur.length-1&&Math.abs(z-s.tur[i+1])<Ln*0.11&&z>0)?1.5*k:0, t=new THREE.Group(); t.name='turret'; t.position.set(0,dY(z)-0.12+over,z); g.add(t); if(over) cyl(1.35*k,1.45*k,over+0.3,HC,0,dY(z)+over/2-0.2,z,22);
+    add(new THREE.CylinderGeometry(1.25*k,1.35*k,0.35*k,24),HC,0,0.1*k,0,t); add(st?bev([[-1.7,0],[1.5,0],[0.8,1.2],[-0.5,1.3]],2.3,0.05).scale(k,k,k).rotateY(-Math.PI/2):bev([[-1.3,0],[1.4,0],[1.1,1.25],[-0.5,1.35]],s.tri?2.9:2.1,0.12).scale(k,k,k).rotateY(-Math.PI/2),HC,0,0.25*k,0,t); const w=new THREE.Group(); w.name='gun'; w.position.set(0,0.95*k,-0.9*k); t.add(w); const xs=s.tri?[-0.75,0,0.75]:s.kind==='boat'||st?[0]:[-0.45,0.45], bl=st?3.2:3.6; for(const x of xs){ add(new THREE.CylinderGeometry(0.1*k,0.15*k,bl*k,14).rotateX(Math.PI/2),'steel',x*k,0,-bl*k*0.47,w); add(new THREE.CylinderGeometry(0.16*k,0.16*k,0.3*k,12).rotateX(Math.PI/2),'dark',x*k,0,-bl*k*0.95,w); if(st) add(new THREE.TorusGeometry(0.2*k,0.04*k,6,14),'glow:'+s.glow,x*k,0,-bl*k*0.6,w); } muz.push(xs.map(x=>[x*k,0,-bl*k])); });
+  if(s.torp) for(const q of [-1,1]) for(const e of Ln>60?[0,1]:[0]) add(new THREE.CylinderGeometry(0.38,0.38,3.4,14).rotateX(Math.PI/2),'red',q*(beam(0.7)-0.55-e*0.85),dY(Ln*0.2)+0.5,Ln*0.2);
+  const top=new THREE.Group(); top.add(g); top.muz=muz; top.alt=[[-B*0.5,topY,Ln*0.05],[B*0.5,topY,Ln*0.05]]; top.len=Ln; return top;
+}
+
+/* ============================================================
    ATTRITION 3D — FLIGHT AND COMBAT ENGINE
    The menus, hangar, cards, fleet and Ace Board are the same as
    before. What changed is the sky: every mode now flies in a
@@ -6928,23 +7199,24 @@ function clearanceAhead(f, secs){
 /* steer toward a world direction, whatever the aircraft's roll */
 function steerToward(f, dir, gain){
   forwardOf(f, _fwd); rightOf(f, _rgt); upOf(f, _up);
-  let yaw = THREE.MathUtils.clamp(dir.dot(_rgt)*gain, -1, 1);
+  /* a positive yaw turns left, so right is negative */
+  let yaw = THREE.MathUtils.clamp(-dir.dot(_rgt)*gain, -1, 1);
   let pitch = THREE.MathUtils.clamp(dir.dot(_up)*gain, -1, 1);
-  if(dir.dot(_fwd) < 0){ yaw = dir.dot(_rgt)>=0 ? 1 : -1; }
+  if(dir.dot(_fwd) < 0){ yaw = dir.dot(_rgt)>=0 ? -1 : 1; }
   return { pitch, yaw };
 }
 /* every AI pilot: keep off the hills, keep wings roughly level */
-function terrainGuard(f, ctrl){
+function terrainGuard(f, ctrl, secs, base, dive){
   forwardOf(f, _fwd); rightOf(f, _rgt); upOf(f, _up);
-  const clear = clearanceAhead(f, 4.5);
-  const margin = 170 + Math.max(0, -_fwd.y)*480;
+  const clear = clearanceAhead(f, secs||4.5);
+  const margin = (base||170) + Math.max(0, -_fwd.y)*(dive||480);
   ctrl.roll = THREE.MathUtils.clamp(-_rgt.y*1.6, -1, 1);
   f.avoid = false;
   if(clear < margin){
     _cv.set(_fwd.x, 0, _fwd.z); if(_cv.lengthSq() < 1e-4) _cv.set(0,0,-1);
     _cv.normalize(); _cv.y = 1.1; _cv.normalize();
     const urgency = Math.min(1, (margin - Math.max(0, clear))/margin + 0.35);
-    ctrl.yaw   = ctrl.yaw*(1-urgency)   + THREE.MathUtils.clamp(_cv.dot(_rgt)*3, -1, 1)*urgency;
+    ctrl.yaw   = ctrl.yaw*(1-urgency)   + THREE.MathUtils.clamp(-_cv.dot(_rgt)*3, -1, 1)*urgency;
     ctrl.pitch = ctrl.pitch*(1-urgency) + THREE.MathUtils.clamp(_cv.dot(_up)*3, -1, 1)*urgency;
     ctrl.roll  = THREE.MathUtils.clamp(-_rgt.y*3, -1, 1);
     ctrl.boost = true;
@@ -6973,8 +7245,8 @@ function drawTracers(){
   const all = S ? [S.bullets, S.ebullets] : [];
   for(const list of all) for(const b of list){
     if(n >= TRACER_MAX) break;
-    const len = b.kind==='rocket' ? 3.2 : b.kind==='rail' ? 26 : Math.min(16, b.speed*0.016);
-    const thick = b.kind==='rocket' ? 0.34 : b.kind==='rail' ? 0.30 : (b.size||0.3)*0.42;
+    const len = b.kind==='rocket' || b.kind==='torp' ? 3.2 : b.kind==='rail' ? 26 : Math.min(16, b.speed*0.016);
+    const thick = b.kind==='rocket' || b.kind==='torp' ? 0.34 : b.kind==='rail' ? 0.30 : (b.size||0.3)*0.42;
     _bq.setFromUnitVectors(_bz, b.dir);
     _bp.copy(b.pos).addScaledVector(b.dir, -len*0.5);
     _bm.compose(_bp, _bq, _bs.set(thick, thick, len));
@@ -7138,7 +7410,7 @@ function drawMarkers3D(){
   if(S && S.gate){
     const g = S.gate;
     _le.set(0, g.yaw, 0, 'YXZ'); _lq.setFromEuler(_le);
-    const s = 1 + Math.sin(t*3)*0.04;
+    const s = (1 + Math.sin(t*3)*0.04)*(g.r < 30 ? g.r/50 : 1);
     _lm.compose(_lp.set(g.x, g.y, g.z), _lq, _ls.set(s, s, s));
     MK.gate.setMatrixAt(n++, _lm);
   }
@@ -7173,6 +7445,7 @@ function clearSortieMeshes(s){
   dropFlier(s.plane);
   (s.enemies||[]).forEach(dropFlier);
   (s.allies||[]).forEach(dropFlier);
+  (s.wrecks||[]).forEach(w=>dropFlier(w.u));
   s.bullets = []; s.ebullets = [];
   s.cleared = true;
 }
@@ -7183,12 +7456,14 @@ function newSortie(pdOverride){
   puffs = [];
   const pd = pdOverride || planeDef();
   const engine = (1 + P.up.engine*.07);
-  const pl = makeFlier(flightFromPlane(pd, { speed: spdMul(), turn: engine*EF().turnMul }), buildModel(pd.id, 2));
+  const mul = { speed: spdMul(), turn: engine*EF().turnMul };
+  const pl = pd.cls==='plane' ? makeFlier(flightFromPlane(pd, mul), buildModel(pd.id, 2)) : makeUnit(pd.cls, pd, mul, buildVehicle(pd.id, 2));
+  pl.cls = pd.cls;
   Object.assign(pl, {
     pd, hp:maxHP(), fuel:maxFuel(), cools:{}, dry:{}, hitFlash:0, smoke:0, dead:false, isPlayer:true,
     boostCap: boostCap(pd), boostLeft: boostCap(pd),
   });
-  focusAmt=100; focusOn=false; focusBlend=0; timeScale=1; focusTgt=null; lockedTgt=null;
+  focusAmt=100; focusOn=false; focusBlend=0; timeScale=1; focusTgt=null; lockedTgt=null; assistTgt=null;
   return {
     plane:pl, bullets:[], ebullets:[], enemies:[], pickups:[], allies:[],
     spawnQueue:[], spawnT:0, kills:0, earned:0, shots:0, hits:0, spent:0, used:{},
@@ -7212,21 +7487,30 @@ const SORTIE_SPOTS = [ [0,600], [2400,1600], [-1500,-2600], [-3000,1800], [600,-
 /* ---------- enemies ---------- */
 function enemyHitR(e){ return ENEMY[e.type].span*0.20*(e.warFlag ? 1.25 : 1); }
 function newEnemy(type, pos, extra){
-  const d = ENEMY[type];
-  const mesh = buildModel(enemyModelId(type), 1);
-  const e = makeFlier(flightFromEnemy(type), mesh);
+  const d = ENEMY[type], form = d.form||'plane';
+  const mesh = form==='plane' ? buildModel(enemyModelId(type), 1) : groundModel(type, form, d.m);
+  const e = form==='plane' ? makeFlier(flightFromEnemy(type), mesh) : makeUnit(form, d, { speed:EF().enemySpeedMul }, mesh);
+  e.cls = form;
   e.pos.copy(pos);
   Object.assign(e, { type, hp:0, maxhp:0, cool:Math.random()*d.rate, hitFlash:0, smoke:0, wob:Math.random()*6.28,
                      evade:0, dead:false, burnT:0, burnDps:0, jink:0, jinkT:0 }, extra||{});
   if(e.warFlag) mesh.scale.multiplyScalar(1.25);
   /* start pointed at the player */
   const tgt = S.plane.pos;
+  if(isG(e)){ if(e.warFlag){ e.k*=1.25; e.R*=1.25; e.L*=1.25; e.B*=1.25; } placeUnit(e, pos.x, pos.z, Math.atan2(-(tgt.x-pos.x), -(tgt.z-pos.z))); S.enemies.push(e); return e; }
   e.quat.setFromRotationMatrix(new THREE.Matrix4().lookAt(e.pos, tgt, new THREE.Vector3(0,1,0)));
   e.speed = e.def.vMax*0.7;
   S.enemies.push(e);
   return e;
 }
 function spawnEnemy(type){
+  const form = ENEMY[type].form;
+  if(form){
+    const near = form==='tank' ? 240 : 420, s = findSpot(form, S.plane.pos.x, S.plane.pos.z, isG(S.plane)?near:near+150, near+(isG(S.plane)?280:650), (ENEMY[type].m.L||0)*0.7);
+    const sc = 1 + (P.wave-1)*0.055;
+    if(s){ newEnemy(type, new THREE.Vector3(s.x, 0, s.z), { hp:ENEMY[type].hp*sc, maxhp:ENEMY[type].hp*sc }); return; }
+    type = ENEMY[type].tier;                 // nowhere to put it here: send a plane instead
+  }
   const d = ENEMY[type], pl = S.plane;
   const a = Math.random()*Math.PI*2, r = 700 + Math.random()*400;
   let x = pl.pos.x + Math.cos(a)*r, z = pl.pos.z + Math.sin(a)*r;
@@ -7247,6 +7531,7 @@ function enemyThink(e, dt){
     if(Math.random() < dt*12){ _v.copy(e.pos).add(new THREE.Vector3((Math.random()-0.5)*4, (Math.random()-0.5)*4, (Math.random()-0.5)*4)); puff(_v, 0xff9a40, 1.6, 0.4, 1.6); }
     if(e.hp<=0 && !e.dead){ damageEnemy(e, 0); return; }
   }
+  if(isG(e)){ groundEnemy(e, dt); return; }
   let ctrl;
   /* Discovery patrols loiter until you come close or shoot */
   if(e.roam){
@@ -7272,16 +7557,22 @@ function enemyThink(e, dt){
   e.jinkT -= dt;
   if(e.jinkT<=0){ e.jinkT = 2 + Math.random()*3; e.jink = (Math.random()-0.5)*0.55; }
   let aim = _v2.copy(_toT);
-  if(e.type!=='heavy'){
+  let run = null;
+  if(isG(tgt)){ run = strafe(e, tgt, dt); }
+  else if(e.type!=='heavy'){
     if(dist < 70) e.evade = 2.4;
     if(e.evade > 0){ e.evade -= dt; aim.set(-_toT.x + 0.6, 0.5, -_toT.z).normalize(); }
   }
-  ctrl = steerToward(e, aim, 2.4);
-  if(!e.evade || e.evade<=0) ctrl.yaw += e.jink*0.18;
-  ctrl.boost = dist > 700;
-  terrainGuard(e, ctrl);
-  e.throttle = (dist > 500 || e.avoid) ? 1 : 0.78;
+  if(run) ctrl = run.ctrl;
+  else {
+    ctrl = steerToward(e, aim, 2.4);
+    if(!e.evade || e.evade<=0) ctrl.yaw += e.jink*0.18;
+    ctrl.boost = dist > 700;
+    terrainGuard(e, ctrl);
+  }
+  e.throttle = run ? (e.sf==='out'||e.sfSlow ? 1 : 0.55) : (dist > 500 || e.avoid) ? 1 : 0.78;
   flyStep(e, dt, ctrl);
+  if(run) pullUp(e, dt);
   /* keep inside the area */
   const hd = Math.hypot(e.pos.x - S.home.x, e.pos.z - S.home.z);
   if(hd > S.bound + 400){ e.pos.x = S.home.x + (e.pos.x - S.home.x)*0.995; e.pos.z = S.home.z + (e.pos.z - S.home.z)*0.995; }
@@ -7293,16 +7584,16 @@ function enemyThink(e, dt){
   }
   /* shooting: lead the target */
   e.cool -= dt*1000;
-  if(e.cool<=0 && dist < d.range*U3.range && !tgt.dead && af > 0.975 && !e.avoid){
+  if(e.cool<=0 && dist < d.range*U3.range*(run?1.25:1) && !tgt.dead && af > (run?0.985:0.975) && (run ? e.sf!=='out' : !e.avoid)){
     e.cool = d.rate*(0.85 + Math.random()*0.35);
     const bs = d.bspd*U3.bullet;
     const t = dist/bs;
     forwardOf(tgt, _v);
-    _cv.copy(tgt.pos).addScaledVector(_v, tgt.speed*t*d.lead).sub(e.pos).normalize();
+    centreOf(tgt, _cv).addScaledVector(_v, tgt.speed*(tgt.v<0?-1:1)*t*d.lead).sub(e.pos).normalize();
     const shots = d.twin ? 2 : 1;
     rightOf(e, _rgt);
     for(let i=0;i<shots;i++){
-      const dir = _cv.clone(); dir.x += (Math.random()-0.5)*0.03; dir.y += (Math.random()-0.5)*0.03; dir.z += (Math.random()-0.5)*0.03;
+      const sp = run ? 0.013 : 0.03, dir = _cv.clone(); dir.x += (Math.random()-0.5)*sp; dir.y += (Math.random()-0.5)*sp; dir.z += (Math.random()-0.5)*sp;
       const from = e.pos.clone().addScaledVector(_fwd, 6).addScaledVector(_rgt, d.twin ? (i?3:-3) : 0);
       S.ebullets.push({ pos:from, dir:dir.normalize(), speed:bs, life:1.8, dmg:d.dmg, tracer:'#ff8a5a', size:0.3 });
     }
@@ -7325,21 +7616,21 @@ function damageEnemy(e, dmg){
     const kef = EF();
     if(kef.vampire>0 && S.plane && !S.plane.dead) S.plane.hp = Math.min(maxHP(), S.plane.hp + kef.vampire);
     if(S.war && e.warFlag) S.war.won = true;
-    boom3(e.pos, e.type==='heavy' ? 1.6 : 1);
+    boom3(centreOf(e), (d.tier||e.type)==='heavy' ? 1.6 : 1);
     toast('+'+money(reward)+'  ·  '+d.name+' down');
     const luck = P.up.scav*0.12;
     if(Math.random() < 0.26 + luck) S.pickups.push({ pos:e.pos.clone(), kind:'fuel', life:24, bob:Math.random()*6 });
-    const acr = (e.type==='heavy' ? 0.44 : e.type==='ace' ? 0.34 : 0.24) + luck;
+    const acr = ((d.tier||e.type)==='heavy' ? 0.44 : (d.tier||e.type)==='ace' ? 0.34 : 0.24) + luck;
     if(Math.random() < acr) S.pickups.push({ pos:e.pos.clone().add(new THREE.Vector3(8,0,8)), kind:'ammo', life:26, bob:Math.random()*6 });
     if(e===lockedTgt) lockedTgt = null;
-    dropFlier(e);
+    if(isG(e)) addWreck(e); else dropFlier(e);
   }
 }
 function igniteEnemy(e, dps){ e.burnDps = Math.max(e.burnDps||0, dps); e.burnT = 2600; }
 function splashDamage(pos, r, dmg){
   for(const e of S.enemies){
     if(e.dead) continue;
-    const d = e.pos.distanceTo(pos);
+    const d = Math.max(0, centreOf(e, _sc).distanceTo(pos) - (isG(e) ? e.R*0.6 : 0));
     if(d < r) damageEnemy(e, dmg*(1 - d/r*0.55));
   }
   boom3(pos, 0.7);
@@ -7347,11 +7638,12 @@ function splashDamage(pos, r, dmg){
 
 /* ---------- wingmen (war) ---------- */
 function newAlly(pd, pos){
-  const al = makeFlier(flightFromPlane(pd, { speed:0.92 }), buildModel(pd.id, 1));
-  al.pos.copy(pos);
+  const al = pd.cls==='plane' ? makeFlier(flightFromPlane(pd, { speed:0.92 }), buildModel(pd.id, 1)) : makeUnit(pd.cls, pd, { speed:0.92 }, buildVehicle(pd.id, 1));
+  al.cls = pd.cls;
+  al.pos.copy(pos); if(isG(al)) placeUnit(al, pos.x, pos.z, S.plane.yaw||0);
   const hp = pd.hp*EF().wingHpMul;
   Object.assign(al, { pid:pd.id, pdef:pd, hp, maxhp:hp, cool:Math.random()*500, hitFlash:0, smoke:0, dead:false });
-  al.quat.copy(S.plane.quat);
+  if(!isG(al)) al.quat.setFromEuler(new THREE.Euler(0, Math.random()*6.28, 0, 'YXZ'));
   S.allies.push(al);
   return al;
 }
@@ -7360,9 +7652,21 @@ function updateAllies(dt){
     if(al.dead) continue;
     let tgt = null, best = 1e9;
     for(const e of S.enemies){ if(e.dead) continue; const dd = e.pos.distanceTo(al.pos); if(dd < best){ best = dd; tgt = e; } }
+    if(isG(al)){
+      const L = al.pdef, sh = al.cls==='ship';
+      if(tgt && best < 1500) groundAI(al, dt, tgt, { range:sh?520:400, rate:sh?760:1100, dmg:sh?16:18, bspd:10, lead:0.9, spread:0.02, twin:sh, ally:true });
+      else { const w = wrapPi(Math.atan2(-(S.plane.pos.x-al.pos.x), -(S.plane.pos.z-al.pos.z)) - al.yaw), far = al.pos.distanceTo(S.plane.pos) > 120; driveStep(al, dt, far?0.8:0, clamp(w*2,-1,1), false); }
+      continue;
+    }
+    if(tgt && isG(tgt)){
+      const run = strafe(al, tgt, dt); al.throttle = al.sf==='out'||al.sfSlow ? 1 : 0.55; flyStep(al, dt, run.ctrl); pullUp(al, dt); al.cool -= dt*1000; forwardOf(al, _fwd);
+      if(al.cool<=0 && al.sf!=='out' && run.dist < 700 && run.dir.dot(_fwd) > 0.98){ al.cool = 300; const dir = run.c.clone().sub(al.pos).normalize(); dir.x += (Math.random()-0.5)*0.02; dir.y += (Math.random()-0.5)*0.02; S.bullets.push({ pos:al.pos.clone().addScaledVector(_fwd, 6), dir:dir.normalize(), speed:480, life:1.8, dmg:9, tracer:'#cfe0a8', size:0.28, kind:'bullet', ally:true }); }
+      if(al.pos.y <= floorY(al.pos.x, al.pos.z) + 2) al.hp = 0;
+      continue;
+    }
     let aim;
     if(tgt){ aim = _toT.copy(tgt.pos).sub(al.pos).normalize(); if(best < 60) aim.y += 0.8; }
-    else { aim = _toT.copy(S.plane.pos).add(new THREE.Vector3(0, 30, 60)).sub(al.pos).normalize(); }
+    else { aim = _toT.copy(S.plane.pos).add(new THREE.Vector3(0, isG(S.plane) ? 280 : 30, 60)).sub(al.pos).normalize(); }
     const ctrl = steerToward(al, aim, 2.2);
     ctrl.boost = best > 900;
     terrainGuard(al, ctrl);
@@ -7385,8 +7689,8 @@ function updateAllies(dt){
   for(const al of S.allies){
     if(!al.dead && al.hp<=0){
       al.dead = true; S.war.allyLost++;
-      boom3(al.pos, 1.1); dropFlier(al);
-      toast('Wingman down · '+(S.war.allyStart - S.war.allyLost)+' still flying');
+      boom3(centreOf(al), 1.1); if(isG(al)) addWreck(al); else dropFlier(al);
+      toast('Ally down · '+(S.war.allyStart - S.war.allyLost)+' still fighting');
     }
   }
   S.allies = S.allies.filter(a=>!a.dead);
@@ -7428,20 +7732,21 @@ function fireWeapon(w, idx, eq){
 }
 
 /* ---------- bullets ---------- */
+const _bA = new THREE.Vector3();
 function stepBullets(dt){
   const pl = S.plane, ef = EF();
   for(const b of S.bullets){
     if(b.homing){
       if(b.homing.dead) b.homing = null;
-      else { _toT.copy(b.homing.pos).sub(b.pos).normalize(); b.dir.lerp(_toT, Math.min(1, 30*dt)).normalize(); }
+      else if(b.over && b.pos.distanceTo(b.over) > b.speed*dt*1.5){ _toT.copy(b.over).sub(b.pos).normalize(); b.dir.lerp(_toT, Math.min(1, 30*dt)).normalize(); }
+      else { b.over = null; centreOf(b.homing, _toT).sub(b.pos).normalize(); if(b.kind==='torp') _toT.y = 0; b.dir.lerp(_toT, Math.min(1, (b.kind==='torp'?1.6:30)*dt)).normalize(); }
     }
+    _bA.copy(b.pos);
     b.pos.addScaledVector(b.dir, b.speed*dt); b.life -= dt;
     if(b.kind==='rocket'){ b.trail -= dt; if(b.trail<=0){ b.trail = 0.025; puff(b.pos, 0xb8b4ac, 1.6, 1.4, 3.5, true); } }
     if(b.life<=0) continue;
-    if(b.pos.y <= floorY(b.pos.x, b.pos.z)){
-      b.life = 0; if(b.splash) splashDamage(b.pos, b.splash, b.dmg*ef.dmgMul*0.5); else dust3(b.pos, false);
-      continue;
-    }
+    const torp = b.kind==='torp';
+    if(torp){ b.pos.y = 0.4; b.trail -= dt; if(b.trail<=0){ b.trail = 0.05; puff(b.pos, 0xeaf3f7, 1.5, 1.6, 2.4); } if(TERRAIN.groundY(b.pos.x, b.pos.z) > -0.8){ b.life = 0; boom3(b.pos, 0.6); continue; } }
     if(!b.ally && b.pierceRolled===undefined){
       b.pierceRolled = true;
       if(ef.pierceAdd>0 && Math.random()<ef.pierceAdd) b.pierce = (b.pierce||0) + ef.pierceN;
@@ -7449,7 +7754,9 @@ function stepBullets(dt){
     for(const e of S.enemies){
       if(e.dead) continue;
       if(b.hit && b.hit.indexOf(e)>=0) continue;
-      if(b.pos.distanceTo(e.pos) < enemyHitR(e) + (b.homing===e ? 4 : 0)){
+      if(torp && e.cls!=='ship') continue;
+      if(unitHit(e, _bA, b.pos, enemyHitR(e), torp ? 1.5 : b.homing===e ? 4 : 0)){
+        if(isG(e)) b.pos.lerpVectors(_bA, b.pos, 0.5);
         S.hits++;
         let dmg = b.dmg;
         if(!b.ally){ dmg *= ef.dmgMul; if(ef.critChance>0 && Math.random()<ef.critChance) dmg *= 2.5; }
@@ -7460,10 +7767,16 @@ function stepBullets(dt){
         else { b.life = 0; break; }
       }
     }
+    /* the ground stops a round only after it has had its chance to hit */
+    if(!torp && b.life>0 && b.pos.y <= floorY(b.pos.x, b.pos.z)){
+      b.life = 0; if(b.splash) splashDamage(b.pos, b.splash, b.dmg*ef.dmgMul*0.5); else dust3(b.pos, false);
+      if(b.kind==='shell' && b.dmg>40) dust3(b.pos, true);
+      continue;
+    }
     if(S.learn && b.life>0 && S.balloons){
       for(const bl of S.balloons){
         if(bl.dead) continue;
-        if(Math.hypot(b.pos.x-bl.x, b.pos.y-(bl.y+5.5), b.pos.z-bl.z) < 6.5){
+        if(segDist(_v2.set(bl.x, bl.y+5.5, bl.z), _bA, b.pos) < 6.5){
           spark3(b.pos); bl.hp -= 1;
           if(bl.hp<=0){ bl.dead = true; boom3(new THREE.Vector3(bl.x, bl.y+5, bl.z), 0.35); }
           if(!b.pierce){ b.life = 0; break; } else b.pierce--;
@@ -7473,13 +7786,14 @@ function stepBullets(dt){
   }
   S.bullets = S.bullets.filter(b=>b.life>0);
   for(const b of S.ebullets){
+    _bA.copy(b.pos);
     b.pos.addScaledVector(b.dir, b.speed*dt); b.life -= dt;
     if(b.life<=0) continue;
-    if(b.pos.y <= floorY(b.pos.x, b.pos.z)){ b.life = 0; if(Math.random()<0.25) dust3(b.pos, false); continue; }
-    if(!pl.dead && b.pos.distanceTo(pl.pos) < 6.5){
+    if(!pl.dead && unitHit(pl, _bA, b.pos, 6.5, 0)){
       b.life = 0;
       let inc = b.dmg*ef.enemyDmgMul;
       if(S.shieldHp>0){ const soak = Math.min(S.shieldHp, inc); S.shieldHp -= soak; inc -= soak; }
+      if(isG(pl) && !S.arena) inc *= armourEase();
       pl.hp -= inc; pl.hitFlash = 180; flashHurt();
       spark3(b.pos, 0xffc080);
       if(pl.hp<=0){ pl.hp = 0; killPlayer('shot'); }
@@ -7487,8 +7801,9 @@ function stepBullets(dt){
     }
     if(S.war) for(const al of S.allies){
       if(al.dead) continue;
-      if(b.pos.distanceTo(al.pos) < 6){ b.life = 0; damageAlly(al, b.dmg); spark3(b.pos); break; }
+      if(unitHit(al, _bA, b.pos, 6, 0)){ b.life = 0; damageAlly(al, b.dmg); spark3(b.pos); break; }
     }
+    if(b.life>0 && b.pos.y <= floorY(b.pos.x, b.pos.z)){ b.life = 0; if(Math.random()<(b.kind==='shell'?0.8:0.25)) dust3(b.pos, b.kind==='shell' && b.dmg>14); }
   }
   S.ebullets = S.ebullets.filter(b=>b.life>0);
 }
@@ -7500,16 +7815,16 @@ function killPlayer(reason){
     S.reviveLeft--;
     pl.hp = Math.max(1, Math.round(maxHP()*EF().revive));
     pl.fuel = Math.max(pl.fuel, maxFuel()*0.35);
-    if(reason==='ground'){ pl.pos.y = floorY(pl.pos.x, pl.pos.z) + 300; pl.quat.setFromEuler(new THREE.Euler(0.2, new THREE.Euler().setFromQuaternion(pl.quat,'YXZ').y, 0, 'YXZ')); }
+    if(reason==='ground' && !isG(pl)){ pl.pos.y = floorY(pl.pos.x, pl.pos.z) + 300; pl.quat.setFromEuler(new THREE.Euler(0.2, new THREE.Euler().setFromQuaternion(pl.quat,'YXZ').y, 0, 'YXZ')); }
     boom3(pl.pos, 1.2);
-    toast('Guardian Angel · back in the air ('+S.reviveLeft+' left)');
+    toast('Guardian Angel · back in the fight ('+S.reviveLeft+' left)');
     return;
   }
   pl.dead = true; S.endT = 1600;
-  boom3(pl.pos, 1.9);
+  boom3(centreOf(pl), 1.9);
   if(reason==='ground' || reason==='sea' || reason==='building') dust3(pl.pos, true);
-  dropFlier(pl);
-  S.warn = reason==='fuel' ? 'Fuel Starvation' : reason==='ground' ? 'Flew Into The Ground'
+  if(isG(pl)) addWreck(pl); else dropFlier(pl);
+  S.warn = isG(pl) && reason!=='fuel' ? (pl.cls==='tank' ? 'Tank Destroyed' : 'Ship Sunk') : reason==='fuel' ? 'Fuel Starvation' : reason==='ground' ? 'Flew Into The Ground'
          : reason==='sea' ? 'Ditched In The Sea' : reason==='building' ? 'Flew Into A Building' : 'Aircraft Destroyed';
   S.warnT = 1600;
 }
@@ -7522,11 +7837,11 @@ function updateFocus(rdt){
   focusTgt = null;
   if(pl.dead || S.learn){ focusOn = false; }
   else {
-    forwardOf(pl, _fwd);
-    let best = null, bestDot = FOCUS_CONE;
+    const gr = isG(pl); if(gr) lookDir(_fwd); else forwardOf(pl, _fwd);
+    let best = null, bestDot = gr ? 0.975 : FOCUS_CONE;
     for(const e of S.enemies){
       if(e.dead || e.roam) continue;
-      _toT.copy(e.pos).sub(pl.pos);
+      centreOf(e, _toT).sub(gr ? camera.position : pl.pos);
       const d = _toT.length();
       if(d > FOCUS_RANGE || d < 18) continue;
       const dd = _toT.normalize().dot(_fwd);
@@ -7542,7 +7857,7 @@ function updateFocus(rdt){
   if(focusOn) focusAmt = Math.max(0, focusAmt - FOCUS_DRAIN*rdt); else focusAmt = Math.min(100, focusAmt + FOCUS_REFILL*rdt);
   focusBlend += ((focusOn ? 1 : 0) - focusBlend)*Math.min(1, 9*rdt);
   if(focusBlend < 0.002) focusBlend = 0;
-  timeScale = 1 - (1 - FOCUS_SLOW)*focusBlend;
+  timeScale = 1 - (1 - (isG(pl) ? 0.55 : FOCUS_SLOW))*focusBlend;
 }
 function tryLock(){
   if(mode!=='flying' || !S || S.plane.dead) return;
@@ -7626,7 +7941,8 @@ function collectPickups(dt){
   const pl = S.plane;
   for(const p of S.pickups){
     p.life -= dt;
-    p.pos.y = Math.max(floorY(p.pos.x, p.pos.z) + 40, p.pos.y - 4*dt);
+    if(isG(pl) && !S.walk){ _toT.copy(pl.pos).sub(p.pos); const l = _toT.length(); p.pos.addScaledVector(_toT, Math.min(1, 75*dt/(l||1))); p.pos.y = Math.max(p.pos.y, floorY(p.pos.x, p.pos.z) + 3); }   // drifts to you
+    else p.pos.y = Math.max(floorY(p.pos.x, p.pos.z) + 40, p.pos.y - 4*dt);
     if(!pl.dead && p.life>0 && p.pos.distanceTo(pl.pos) < 32){
       p.life = 0;
       if(p.kind==='ammo') rearmDriest(Math.max(4, 0.3));
@@ -7665,7 +7981,7 @@ function update(dt){
       S.spawnT = Math.max(1400, 3200 - P.wave*120);
     }
   }
-  if(!pl.dead) playerFly(gdt);
+  if(!pl.dead){ if(isG(pl)) playerDrive(gdt); else playerFly(gdt); }
   if(S.war){
     for(const e of S.enemies){
       if(e.dead) continue;
@@ -7677,13 +7993,16 @@ function update(dt){
   /* ramming */
   if(!pl.dead) for(const e of S.enemies){
     if(e.dead) continue;
+    if(isG(pl) || isG(e)) continue;
     if(e.pos.distanceTo(pl.pos) < enemyHitR(e) + 4){
       damageEnemy(e, 55); pl.hp -= 22; pl.hitFlash = 220; flashHurt();
       if(pl.hp<=0){ pl.hp = 0; killPlayer('shot'); }
     }
   }
+  spreadUnits(gdt);
   stepBullets(gdt);
   collectPickups(gdt);
+  stepWrecks(gdt);
   stepPuffs(gdt);
   S.enemies = S.enemies.filter(e=>!e.dead);
   if(S.warnT>0) S.warnT -= dt;
@@ -7710,7 +8029,7 @@ function update(dt){
     }
     if(pl.dead){ S.endT -= dt; if(S.endT<=0){ if(S.discovery) endDiscovery('downed'); else finishSortie(false); return; } }
   }
-  if(!pl.dead) stepCamera(rdt);
+  if(!pl.dead && !isG(pl)) stepCamera(rdt);
   updateHUD();
   hud3D(rdt);
 }
@@ -7754,6 +8073,9 @@ function idleCamera(dt){
    FLOW: starting each mode
    ============================================================ */
 function flyStart(toastMsg){
+  const gr = isG(S.plane) && !S.arena;
+  hud.classList.toggle('drive', gr);
+  if(!S.arena){ $('hud-keys').innerHTML = gr ? CLS[S.plane.cls].keys : KEYS_FLY; wantLook(gr); }
   ammoSig=''; $('hudAmmo').innerHTML='';
   show(null);
   hud.classList.add('on');
@@ -7776,10 +8098,10 @@ function launch(){
   armMatch();
   S = newSortie();
   S.shieldHp = EF().shield; S.reviveLeft = EF().reviveN;
-  const spot = SORTIE_SPOTS[(P.wave-1) % SORTIE_SPOTS.length];
-  S.home.set(spot[0], 0, spot[1]);
-  placePlayer(spot[0], spot[1] + 900, 0, 600);
-  S.spawnQueue = buildWave(P.wave);
+  const forms = formsFor(P.wave), spot = battleField(forms, P.wave-1);
+  S.home.set(spot[0], 0, spot[1]); S.bound = boundFor(P.cls);
+  deployPlayer(spot[0], spot[1]);
+  S.spawnQueue = waveForms(buildWave(P.wave), P.wave);
   S.spawnT = 1500;
   flyStart('Sortie '+P.wave+' · '+S.spawnQueue.length+' contacts inbound');
 }
@@ -7791,8 +8113,9 @@ function startWar(){
   armMatch();
   const ef = EF();
   const flagId = P.fleet[P.flagship] || P.fleet[0];
-  const flagDef = PLANES.find(p=>p.id===flagId) || PLANES[0];
+  const flagDef = vehDef(flagId) || PLANES[0];
   S = null;
+  setClass(flagDef.cls);                    // you command the flagship, whatever it is
   /* planeDef() reads S.war.flagDef, so build the war record first */
   S = { war:{ flagDef } };
   const s = newSortie(flagDef);
@@ -7800,21 +8123,29 @@ function startWar(){
   S = s;
   S.plane.hp = maxHP(); S.plane.fuel = maxFuel();
   S.shieldHp = ef.shield; S.reviveLeft = ef.reviveN;
-  S.home.set(-600, 0, 400);
-  placePlayer(-600, 1200, 0, 650);
+  /* one kind of enemy for recruits, two for veterans, all three above that */
+  const eForms = FORM_ORDER[flagDef.cls].slice(0, d.id==='recruit' ? 1 : d.id==='veteran' ? 2 : 3);
+  const inPlay = [...new Set(eForms.concat(P.fleet.map(id=>(vehDef(id)||PLANES[0]).cls)))];
+  const field = inPlay.length===1 && inPlay[0]==='plane' ? [-600,400] : inPlay.includes('ship') ? COAST_SPOTS[Math.floor(Math.random()*3)] : landSpots()[Math.floor(Math.random()*landSpots().length)];
+  S.home.set(field[0], 0, field[1]); if(isG(S.plane)) S.bound = 1700;
+  deployPlayer(field[0], field[1], 450);
   P.fleet.forEach((id,i)=>{
     if(i===P.flagship) return;
-    const pd = PLANES.find(p=>p.id===id); if(!pd) return;
+    const pd = vehDef(id); if(!pd) return;
+    if(pd.cls!=='plane'){ const s = findSpot(pd.cls, S.plane.pos.x, S.plane.pos.z, 25, 260, Math.max(30, (pd.m.L||0)*0.7)); if(s) newAlly(pd, new THREE.Vector3(s.x, 0, s.z)); return; }
     const a = Math.random()*Math.PI*2, r = 60 + Math.random()*140;
-    newAlly(pd, S.plane.pos.clone().add(new THREE.Vector3(Math.cos(a)*r, (Math.random()-0.5)*40, Math.sin(a)*r + 60)));
+    newAlly(pd, S.plane.pos.clone().add(new THREE.Vector3(Math.cos(a)*r, (Math.random()-0.5)*40 + (isG(S.plane) ? 420 : 0), Math.sin(a)*r + 60)));
   });
   S.war.allyStart = S.allies.length;
   const types = warEnemyTypes(d);
   const flagIdx = Math.floor(Math.random()*d.fleet);
   for(let i=0;i<d.fleet;i++){
-    const t = types[Math.floor(Math.random()*types.length)], def = ENEMY[t];
+    let t = types[Math.floor(Math.random()*types.length)];
+    const ef3 = i<eForms.length ? eForms[i] : eForms[Math.floor(Math.random()*eForms.length)], ti = FORMT.plane.indexOf(t); let at = null;
+    if(ef3!=='plane'){ const ft = FORMT[ef3][ti]; at = findSpot(ef3, S.plane.pos.x, S.plane.pos.z, 420, 950, (ENEMY[ft].m.L||0)*0.7); if(at) t = ft; }
+    const def = ENEMY[t];
     const a = Math.random()*Math.PI*2, r = 900 + Math.random()*600;
-    const x = S.home.x + Math.cos(a)*r, z = S.home.z - 800 + Math.sin(a)*r;
+    const x = at ? at.x : S.home.x + Math.cos(a)*r, z = at ? at.z : S.home.z - 800 + Math.sin(a)*r;
     const isFlag = i===flagIdx;
     const hp = def.hp*d.scale*WAR_HARD*(isFlag ? 3.2 : 1);
     newEnemy(t, new THREE.Vector3(x, floorY(x,z) + 450 + Math.random()*300, z), { hp, maxhp:hp, warFlag:isFlag, warUnit:true });
@@ -7883,7 +8214,8 @@ function roamPoint(e){
   return { x, y: floorY(x, z) + 350 + Math.random()*300, z };
 }
 function spawnBandit(type, x, z, extra){
-  const d = ENEMY[type], scale = 1 + (P.wave-1)*0.045;
+  const form = ENEMY[type].form, d = ENEMY[type], scale = 1 + (P.wave-1)*0.045;
+  if(form){ const s = findSpot(form, x, z, 0, 260, (d.m.L||0)*0.7); if(!s) return null; return newEnemy(type, new THREE.Vector3(s.x, 0, s.z), Object.assign({ hp:d.hp*scale, maxhp:d.hp*scale, roam:true, aggro:820 + Math.random()*240, wp:null }, extra||{})); }
   return newEnemy(type, new THREE.Vector3(x, floorY(x, z) + 380 + Math.random()*250, z),
     Object.assign({ hp:d.hp*scale, maxhp:d.hp*scale, roam:true, aggro:820 + Math.random()*240, wp:null }, extra||{}));
 }
@@ -7897,9 +8229,13 @@ function spawnPatrol(x, z, camp){
 /* one or two bandits on their own, minding their business */
 function spawnLoner(x, z){
   const n = Math.random()<0.6 ? 1 : 2, home = { x, z };
-  for(let i=0;i<n;i++) spawnBandit(Math.random()<0.7 ? 'scout' : 'fighter', x + (Math.random()-0.5)*200, z + (Math.random()-0.5)*200, { home, camp:'wild' });
+  /* any of the three might be out here: ships only where there is sea */
+  let form = Math.random()<0.45 ? P.cls : ['plane','tank','ship'][Math.floor(Math.random()*3)];
+  if(form!=='plane'){ const s = isG(S.plane) ? findSpot(form, S.plane.pos.x, S.plane.pos.z, 650, 1700) : findSpot(form, x, z, 0, 900); if(s){ home.x = x = s.x; home.z = z = s.z; } else form = 'plane'; }
+  for(let i=0;i<n;i++) spawnBandit(FORMT[form][Math.random()<0.7 ? 0 : 1], x + (Math.random()-0.5)*200, z + (Math.random()-0.5)*200, { home, camp:'wild' });
 }
 function spawnCrate(kind){
+  if(isG(S.plane)){ const g = findSpot(P.cls, S.plane.pos.x, S.plane.pos.z, 120, 1500); if(g) S.crates.push({ pos:new THREE.Vector3(g.x, floorY(g.x, g.z) + 3, g.z), kind, bob:Math.random()*6 }); return; }
   const s = farSpot(700);
   S.crates.push({ pos:new THREE.Vector3(s.x, floorY(s.x, s.z) + 120 + Math.random()*300, s.z), kind, bob:Math.random()*6 });
 }
@@ -7913,18 +8249,20 @@ function discoveryInit(){
   for(let i=0;i<3;i++){ const s = farSpotSpread(2200, 2400); spawnLoner(s.x, s.z); }
   issueObjective();
 }
+function nearSea(l){ if(l.sea===undefined){ l.sea = false; for(let r=60;r<=420&&!l.sea;r+=60) for(let i=0;i<12;i++) if(TERRAIN.groundY(l.x+Math.cos(i*0.5236)*r, l.z+Math.sin(i*0.5236)*r) < -4){ l.sea = true; break; } } return l.sea; }
 function issueObjective(){
   const kind = Math.random()<0.85 ? 'recon' : 'bounty';
-  const s = farSpotSpread(1800, 2000);
+  const s = isG(S.plane) && findSpot(P.cls, S.plane.pos.x, S.plane.pos.z, 700, 1600) || farSpotSpread(1800, 2000);
   if(kind==='recon'){
-    const near = S.landmarks.filter(l=>!l.found);
+    let near = S.landmarks.filter(l=>!l.found);
+    if(isG(S.plane)){ const at = S.plane.pos; near = near.filter(l=>P.cls!=='ship' || nearSea(l)).sort((a,b)=>Math.hypot(a.x-at.x,a.z-at.z)-Math.hypot(b.x-at.x,b.z-at.z)).slice(0,3); }
     const tgt = near.length ? near[Math.floor(Math.random()*near.length)] : s;
-    S.obj = { type:'recon', x:tgt.x, z:tgt.z, r:170, done:false, reward:Math.round(150 + P.wave*22),
-              label:'Recon — overfly '+(tgt.name || 'the marked position'), ground:floorY(tgt.x, tgt.z) };
+    S.obj = { type:'recon', x:tgt.x, z:tgt.z, r:P.cls==='ship' ? 460 : 170, done:false, reward:Math.round(150 + P.wave*22),
+              label:(isG(S.plane) ? 'Recon — reach ' : 'Recon — overfly ')+(tgt.name || 'the marked position'), ground:floorY(tgt.x, tgt.z) };
   } else {
     const id = 'camp'+Math.floor(Math.random()*1e6);
     const pair = Math.random()<0.4 ? 2 : 1;
-    for(let i=0;i<pair;i++) spawnBandit(i ? 'scout' : 'fighter', s.x + i*120, s.z + i*90, { home:{ x:s.x, z:s.z }, camp:id });
+    for(let i=0;i<pair;i++) spawnBandit(isG(S.plane) ? FORMT[P.cls][i ? 0 : 1] : i ? 'scout' : 'fighter', s.x + i*120, s.z + i*90, { home:{ x:s.x, z:s.z }, camp:id });
     S.obj = { type:'bounty', x:s.x, z:s.z, r:520, done:false, camp:id, reward:Math.round(260 + P.wave*40),
               label:'Bounty — chase off the lone bandit', ground:floorY(s.x, s.z) };
   }
@@ -7939,18 +8277,18 @@ function completeObjective(){
 function updateDiscovery(dt){
   const pl = S.plane, me = S.walk ? S.walk.pos : pl.pos;
   for(const c of S.crates){
-    if(!pl.dead && c.pos.distanceTo(me) < 34){
+    if(!pl.dead && c.pos.distanceTo(me) < (isG(pl) ? (S.walk ? 6 : pl.R + 10) : 34)){
       c.taken = true;
       if(c.kind==='cash'){ const v = 40 + Math.floor(Math.random()*111); S.earned += v; toast('Salvage  ·  +'+money(v)); }
       else if(c.kind==='fuel'){ pl.fuel = Math.min(maxFuel(), pl.fuel + 34); S.dryWarn = false; toast('Fuel drop  ·  +34'); }
       else rearmDriest(0.5);
     }
   }
-  S.crates = S.crates.filter(c=>!c.taken);
+  S.crates = S.crates.filter(c=>!c.taken && !(isG(pl) && Math.hypot(c.pos.x-pl.pos.x, c.pos.z-pl.pos.z) > 2300));
   S.crateT -= dt;
   if(S.crates.length < S.crateTarget && S.crateT<=0){ S.crateT = 500 + Math.random()*700; spawnCrate(Math.random()<0.5 ? 'cash' : (Math.random()<0.5 ? 'fuel' : 'ammo')); }
   for(const L of S.landmarks){
-    if(!L.found && !pl.dead && Math.hypot(L.x - me.x, L.z - me.z) < 180){
+    if(!L.found && !pl.dead && Math.hypot(L.x - me.x, L.z - me.z) < (P.cls==='ship' && !S.walk ? 440 : 180)){
       L.found = true; S.found++;
       const bonus = 120 + Math.floor(Math.random()*141); S.earned += bonus;
       toast('Discovered: '+L.name+'  ·  +'+money(bonus));
@@ -7972,9 +8310,10 @@ function beginDiscovery(){
   S.home.set(0, 0, 0);
   S.plane.fuel = maxFuel();
   SITES.stars.forEach(s=>{ s.got = false; }); S.stars = 0;
-  placePlayer(0, 1500, -0.38, 420);
+  if(isG(S.plane)){ const s = P.cls==='tank' ? [560,300] : [-1350,3750]; deployPlayer(s[0], s[1], 200); look.yaw = S.plane.yaw = P.cls==='tank' ? -0.42 : -0.85; poseUnit(S.plane, 1); }
+  else placePlayer(0, 1500, -0.38, 420);
   discoveryInit();
-  flyStart('Discovery Flight. Press E to jump out and explore on foot');
+  flyStart(isG(S.plane) ? 'Discovery. Press E to climb out and explore on foot' : 'Discovery Flight. Press E to jump out and explore on foot');
 }
 function endDiscovery(reason){
   if(S.walk) leaveWalk();
@@ -7983,11 +8322,12 @@ function endDiscovery(reason){
   saveProfile(); disarmMatch(); submitScore();
   mode='debrief';
   hud.classList.remove('on'); cv.style.cursor='default';
+  hud.classList.remove('drive');
   debriefLabels('Bandits Downed','Earned','Landmarks','Integrity');
   $('debriefEyebrow').textContent='Discovery Flight';
   $('debriefTitle').textContent = reason==='downed' ? 'Recovered from the Field' : 'Flight Logged';
   $('debriefText').textContent = (reason==='downed'
-    ? 'Your aircraft went down over open country — but salvage crews pulled you and your logbook clear. '
+    ? 'Your '+CLS[P.cls].one+' was lost out in open country — but salvage crews pulled you and your logbook clear. '
     : 'You wandered the frontier and came back with a full logbook'+(S.stars ? ' and '+S.stars+' gold star'+(S.stars>1?'s':'') : '')+'. ') + 'Everything you earned out there is banked.';
   $('dKills').textContent=S.kills;
   $('dEarned').textContent=money(S.earned);
@@ -8007,8 +8347,28 @@ const LEARN_TIPS_3D = [
   'Gunnery time. CLICK or hold SPACE to fire. Aim a little AHEAD of moving targets. Pop every balloon — ammo is free in here. Settle the nose on a target and time slows down; press F to lock it and your rounds will home in.',
   'That\u2019s the basics. On real sorties fuel and ammo run out — grab supply crates in Discovery Flight. Keep practising here, or press P and End Lesson when you\u2019re ready.',
 ];
+const LEARN_TIPS_G = {
+  tank:[
+    'Welcome to your tank. Hold  W  to drive and use  A  and  D  to turn. Drive through the glowing RING ahead.',
+    'Good. Your MOUSE looks around and points the gun, wherever the tank is heading. Catch the next ring.',
+    'S  slows down and reverses. Steep hills slow you too. On to the next ring.',
+    'Last ring. Hold SHIFT for a burst of speed. Trees will not stop you, but walls and water will.',
+    'Gunnery time. CLICK or hold SPACE to fire. Put the crosshair near a balloon and your gunner leads it for you. When time slows down, press F to lock and your shells will home in.',
+    'That\u2019s the basics. On real sorties fuel and ammo run out, so stock up at the depot. Keep practising, or press P and End Lesson when you\u2019re ready.' ],
+  ship:[
+    'Welcome aboard. Hold  W  to start the engines and use  A  and  D  for the rudder. Sail through the glowing RING ahead.',
+    'Good. Ships turn slowly, so start turning early. Your MOUSE looks around and points the guns. Catch the next ring.',
+    'S  slows you down and backs up. You only turn well when you are moving. On to the next ring.',
+    'Last ring. Hold SHIFT for full power. Stay away from shallow water near the beach.',
+    'Gunnery time. CLICK or hold SPACE to fire. Put the crosshair near a balloon and your gunner leads it for you. When time slows down, press F to lock and your shells will home in.',
+    'That\u2019s the basics. Torpedoes on right-click only hit other ships. Keep practising, or press P and End Lesson when you\u2019re ready.' ],
+};
 function placeGate(off, dist){
   const pl = S.plane;
+  if(isG(pl)){ const ship = pl.cls==='ship', d = ship ? 190 : 120, R = ship ? 24 : 13; let g = null;
+    for(let k=0;k<14&&!g;k++){ const y = pl.yaw + off*0.7*(k%2?-1:1) + (Math.random()-0.5)*k*0.4, x = pl.pos.x-Math.sin(y)*d, z = pl.pos.z-Math.cos(y)*d; let ok = true; for(let i=1;i<=6&&ok;i++){ const X = pl.pos.x-Math.sin(y)*d*i/5, Z = pl.pos.z-Math.cos(y)*d*i/5; ok = ship ? shipOK(X,Z) : tankOK(X,Z); } if(ok) g = { x, y:floorY(x,z)+(ship?6:3), z, yaw:y, r:R }; }
+    if(!g){ const s = findSpot(pl.cls, pl.pos.x, pl.pos.z, 70, 200) || { x:pl.pos.x, z:pl.pos.z }; g = { x:s.x, y:floorY(s.x,s.z)+4, z:s.z, yaw:Math.atan2(-(s.x-pl.pos.x),-(s.z-pl.pos.z)), r:R }; }
+    return g; }
   const yaw = new THREE.Euler().setFromQuaternion(pl.quat, 'YXZ').y + off;
   const x = pl.pos.x - Math.sin(yaw)*dist, z = pl.pos.z - Math.cos(yaw)*dist;
   const y = Math.max(floorY(x, z) + 200, pl.pos.y + (Math.random()-0.5)*120);
@@ -8017,16 +8377,17 @@ function placeGate(off, dist){
 function spawnBalloons(n){
   const pl = S.plane, arr = [], pal = ['#c96a5c','#d9a441','#7d9478','#6f86a8','#b58bb0'];
   for(let i=0;i<n;i++){
-    const a = (i/n)*6.28 + (Math.random()-0.5)*0.7, r = 450 + Math.random()*350;
+    const gr = isG(pl), a = (i/n)*6.28 + (Math.random()-0.5)*0.7, r = gr ? 120 + Math.random()*140 : 450 + Math.random()*350;
     const x = pl.pos.x + Math.cos(a)*r, z = pl.pos.z + Math.sin(a)*r;
-    arr.push({ x, y: Math.max(floorY(x,z) + 150, pl.pos.y + (Math.random()-0.5)*100), z, vx:(Math.random()-0.5)*6, vz:(Math.random()-0.5)*6,
+    let by = floorY(x,z) + 14 + Math.random()*26; if(gr) for(let k=0;k<12 && ridge(centreOf(pl), new THREE.Vector3(x, by+5.5, z)).h>-4;k++) by += 8;   // never behind a hill
+    arr.push({ x, y: gr ? by : Math.max(floorY(x,z) + 150, pl.pos.y + (Math.random()-0.5)*100), z, vx:(Math.random()-0.5)*6, vz:(Math.random()-0.5)*6,
                hp:2, bob:Math.random()*6, col:pal[i%pal.length], dead:false });
   }
   return arr;
 }
 function learnStartStep(){
   const step = LEARN_STEPS[S.step]; if(!step) return;
-  S.tip = LEARN_TIPS_3D[S.step] || step.tip;
+  S.tip = (isG(S.plane) ? LEARN_TIPS_G[P.cls] : LEARN_TIPS_3D)[S.step] || step.tip;
   S.gate = null; S.balloons = S.balloons || [];
   if(step.kind==='gate'){ const seq = [0, 0.5, -1.2, 1.5]; S.gate = placeGate(seq[Math.min(S.gateIdx, seq.length-1)], 950 + Math.random()*200); S.gateIdx++; }
   else if(step.kind==='targets') S.balloons = spawnBalloons(6);
@@ -8036,9 +8397,11 @@ function learnAdvance(){ S.step++; if(S.step>=LEARN_STEPS.length){ S.step = LEAR
 function updateLearn(dt){
   const pl = S.plane, step = LEARN_STEPS[S.step]; if(!step) return;
   const sdt = dt/1000;
+  /* a ring you cannot get to moves somewhere easier */
+  if(isG(pl)){ if(S.gate!==S._gt){ S._gt = S.gate; S._gtT = 0; } else if(S.gate && (S._gtT += sdt) > 35){ S.gate = placeGate((Math.random()-0.5)*2, 1000); toast('The ring moved closer'); } }
   if(S.balloons) for(const b of S.balloons){ if(b.dead) continue; b.x += b.vx*sdt; b.z += b.vz*sdt; }
   if(S.gate && Math.hypot(S.gate.x - pl.pos.x, S.gate.y - pl.pos.y, S.gate.z - pl.pos.z) < S.gate.r){
-    if(step.kind==='gate'){ toast('Ring cleared · good flying'); S.gate = null; learnAdvance(); }
+    if(step.kind==='gate'){ toast(isG(pl) ? 'Ring cleared · good driving' : 'Ring cleared · good flying'); S.gate = null; learnAdvance(); }
     else S.gate = placeGate((Math.random()-0.5)*2.4, 1000 + Math.random()*400);
   }
   if(step.kind==='targets' && S.balloons.length && S.balloons.every(b=>b.dead)){ toast('All targets down · sharp shooting'); learnAdvance(); }
@@ -8050,10 +8413,11 @@ function beginLearn(from){
   S.learn = true; S.learnFrom = from||'title'; S.spawnQueue = [];
   S.bound = LEARN_R; S.home.set(300, 0, 900);
   S.plane.fuel = maxFuel(); S.plane.hp = maxHP();
-  placePlayer(300, 1700, 0, 450);
+  if(isG(S.plane)){ const s = P.cls==='tank' ? [-1850,-950] : [-2600,4100]; S.home.set(s[0], 0, s[1]); S.bound = 2200; deployPlayer(s[0], s[1], 250); }
+  else placePlayer(300, 1700, 0, 450);
   S.balloons = []; S.gate = null; S.step = 0; S.gateIdx = 0; S.tip = ''; S.graduated = false;
   learnStartStep();
-  flyStart('Learn to Fly — free practice. No enemies, no fuel or ammo used.');
+  flyStart(CLS[P.cls].learn+': no enemies, no fuel or ammo used');
 }
 function endLearn(){
   const from = S ? S.learnFrom : 'title';
@@ -8095,8 +8459,8 @@ function hud3D(dt){
   $('focusBar').firstElementChild.style.width = focusAmt+'%';
   $('focusTxt').textContent = Math.round(focusAmt)+'%';
   /* warnings of our own, under the mode's */
-  const ahead = clearanceAhead(pl, 3.5);
-  if(!pl.dead && S.warnT<=0){
+  const gr = isG(pl), ahead = gr ? 999 : clearanceAhead(pl, 3.5);
+  if(!pl.dead && S.warnT<=0 && !gr){
     if(pl.stalling){ S.warn='Stall — Drop the Nose'; S.warnT=200; }
     else if(agl < 90 || ahead < 45){ S.warn='Pull Up — Terrain'; S.warnT=200; }
   }
@@ -8104,36 +8468,40 @@ function hud3D(dt){
   forwardOf(pl, _fwd);
   _v.copy(pl.pos).addScaledVector(_fwd, 400);
   toScreen(_v, _sp);
-  const R = $('retic3'); R.style.left = _sp.x+'px'; R.style.top = _sp.y+'px';
+  if(gr){ lookDir(_fwd); _sp.x = W/2; _sp.y = H/2; }
+  const R = $('retic3'); R.style.left = _sp.x+'px'; R.style.top = _sp.y+'px'; R.classList.toggle('hot', gr && !!assistTgt);
   /* the gunsight that drops in focus time */
   $('scope3').classList.toggle('on', focusBlend > 0.1);
   $('scopeRange3').textContent = focusTgt ? Math.round(focusTgt.pos.distanceTo(pl.pos))+' M' : '';
   const canLock = focusOn && focusTgt && !focusTgt.frozen && !lockedTgt && focusAmt >= LOCK_COST;
   $('lockHint3').classList.toggle('on', !!canLock);
   const lk = $('lock3');
-  if(lockedTgt && lockedTgt.frozen>0 && !lockedTgt.dead && toScreen(lockedTgt.pos, _sp).on){
+  if(lockedTgt && lockedTgt.frozen>0 && !lockedTgt.dead && toScreen(centreOf(lockedTgt), _sp).on){
     lk.classList.add('on'); lk.style.left = _sp.x+'px'; lk.style.top = _sp.y+'px';
     $('lockT3').textContent = 'HELD  '+lockedTgt.frozen.toFixed(1)+'s · HOMING';
   } else lk.classList.remove('on');
 
   /* tags over things in the world */
-  let n = 0, best = null, bd = 1e9;
+  let n = 0, best = null, bd = 1e9, near = null, nd = 1e9, seen = 0;
   for(const e of S.enemies){
     if(e.dead) continue;
     const d = e.pos.distanceTo(pl.pos);
     _toT.copy(e.pos).sub(pl.pos).normalize();
     if(d < 1400 && _toT.dot(_fwd) > 0.7 && d < bd){ bd = d; best = e; }
-    if(d > 3000 || !toScreen(e.pos, _sp).on) continue;
+    if(!near || d < nd){ nd = d; near = e; }
+    centreOf(e, _v); if(isG(e)) _v.y += e.cls==='ship' ? e.L*0.16 : 3;
+    if(d > 3000 || !toScreen(_v, _sp).on) continue;
+    seen++;
     const el = tag(n++);
     const flag = S.war && e.warFlag && S.war.revealed;
     el.className = 'tag3 '+(flag ? 'flag' : e.roam ? 'calm' : 'foe');
     el.style.left = _sp.x+'px'; el.style.top = _sp.y+'px';
-    el.textContent = (flag ? 'FLAGSHIP ' : '')+Math.round(d)+'m';
+    el.textContent = (flag ? 'FLAGSHIP ' : e.cls==='tank' ? 'TANK ' : e.cls==='ship' ? 'SHIP ' : '')+Math.round(d)+'m';
   }
   for(const al of S.allies||[]){
     const d = al.pos.distanceTo(pl.pos);
     if(d > 2500 || !toScreen(al.pos, _sp).on) continue;
-    const el = tag(n++); el.className = 'tag3 ally'; el.style.left = _sp.x+'px'; el.style.top = _sp.y+'px'; el.textContent = 'WING';
+    const el = tag(n++); el.className = 'tag3 ally'; el.style.left = _sp.x+'px'; el.style.top = _sp.y+'px'; el.textContent = al.cls==='tank' ? 'TANK' : al.cls==='ship' ? 'SHIP' : 'WING';
   }
   if(S.discovery){
     for(const c of S.crates){
@@ -8169,16 +8537,19 @@ function hud3D(dt){
     const w = wDef(mounted()[0]) || WEAPONS[0];
     const t = bd/(w.spd*U3.bullet);
     forwardOf(best, _v2);
-    _v.copy(best.pos).addScaledVector(_v2, best.speed*t);
+    centreOf(best, _v).addScaledVector(_v2, (best.speed||0)*(best.v<0?-1:1)*t);
     if(toScreen(_v, _sp).on){ L.style.left=_sp.x+'px'; L.style.top=_sp.y+'px'; L.classList.add('on'); } else L.classList.remove('on');
   } else L.classList.remove('on');
 
   /* arrow to the objective, gate or (in a war) the marked flagship */
   let goal = null, label = '';
   if(S.discovery && S.obj && !S.obj.done){ goal = _v.set(S.obj.x, S.obj.ground + 200, S.obj.z); label = S.obj.label; }
-  else if(S.learn && S.gate){ goal = _v.set(S.gate.x, S.gate.y, S.gate.z); label = 'Fly through the ring'; }
+  else if(S.learn && S.gate){ goal = _v.set(S.gate.x, S.gate.y, S.gate.z); label = gr ? 'Go through the ring' : 'Fly through the ring'; }
   else if(S.war && S.war.revealed){ const f = S.enemies.find(e=>e.warFlag); if(f){ goal = _v.copy(f.pos); label = 'Enemy flagship'; } }
   const A = $('objArrow');
+  let quiet = false;
+  if(!goal && near && !seen && !S.learn){ goal = centreOf(near, _v); label = 'Nearest enemy'; quiet = true; }
+  if(quiet) label = '';
   $('objBanner').textContent = label ? label.toUpperCase() : '';
   $('objBanner').style.display = label ? 'block' : 'none';
   if(S.discovery) $('objSub').textContent = 'LANDMARKS '+(S.found||0)+'/'+(S.landmarksTotal||0)+'   ·   CRATES '+S.crates.length+'   ·   BANDITS '+S.enemies.length;
@@ -8199,7 +8570,7 @@ function hud3D(dt){
       A.lastElementChild.textContent = (dist/1000).toFixed(1)+' km';
     }
   } else A.style.display='none';
-  if(S.discovery && !pl.dead){ const near = agl < 1200 && SITES.list.find(s=>Math.hypot(s.x-pl.pos.x, s.z-pl.pos.z) < 420); setPrompt('<kbd data-act="e">E</kbd>'+(near ? 'jump out and explore '+near.name : 'jump out')); } else setPrompt('');
+  if(S.discovery && !pl.dead){ const place = agl < 1200 && SITES.list.find(s=>Math.hypot(s.x-pl.pos.x, s.z-pl.pos.z) < 420); setPrompt('<kbd data-act="e">E</kbd>'+(place ? (gr ? 'climb out and explore ' : 'jump out and explore ')+place.name : gr ? 'climb out' : 'jump out')); } else setPrompt('');
   /* the lesson's tip */
   const tip = $('tipBox3');
   if(S.learn && S.tip){ tip.style.display='block'; tip.textContent = S.tip; } else tip.style.display='none';
@@ -8216,7 +8587,7 @@ addEventListener('keydown', e=>{
   if(k==='shift') keys['shift'] = true;
   if(mode==='flying'){
     if(k==='f') tryLock();
-    if(k==='c' && !S.walk && !(S.arena && S.arena.mod!=='plane')){ camMode = (camMode+1)%OFFSETS.length; }
+    if(k==='c' && !S.walk && !isG(S.plane)){ camMode = (camMode+1)%OFFSETS.length; }
     if(k==='escape'){ e.preventDefault(); togglePause(); }
   } else if(mode==='paused' && k==='escape' && performance.now()-look.lostAt > 400){ e.preventDefault(); togglePause(); }
 });
@@ -8292,7 +8663,9 @@ function weaponModel(w){
   const add = (geo, mat, x, y, z, rx)=>{ const m = new THREE.Mesh(geo, mat); m.position.set(x||0, y||0, z||0); if(rx) m.rotation.x = rx; g.add(m); return m; };
   const barrel = (r, len)=> new THREE.CylinderGeometry(r, r, len, 14).rotateX(Math.PI/2);
   const rotary = /rotary|vulcan|storm|mini/i.test(w.id+w.name);
-  if(w.kind==='rocket'){
+  if(w.kind==='torp'){
+    const n = Math.max(1, w.n); for(let i=0;i<n;i++){ const x = (i-(n-1)/2)*0.95; add(barrel(0.34, 4.6), M.gun, x, 0, 0); add(new THREE.SphereGeometry(0.34, 16, 10).scale(1,1,1.6), M.red, x, 0, -2.3); add(new THREE.ConeGeometry(0.34, 0.9, 16).rotateX(Math.PI/2), M.gun, x, 0, 2.7); for(let k=0;k<4;k++){ const f = add(new THREE.BoxGeometry(0.05, 0.95, 0.5), M.brass, x, 0, 2.6); f.rotation.z = k*Math.PI/4; } add(new THREE.CylinderGeometry(0.36, 0.36, 0.2, 16).rotateX(Math.PI/2), M.brass, x, 0, -1.2); }
+  } else if(w.kind==='rocket'){
     /* a pod of rockets, noses showing */
     const tubes = Math.max(1, w.n);
     const cols = tubes > 3 ? Math.ceil(tubes/2) : tubes, rows = tubes > 3 ? 2 : 1;
@@ -8338,7 +8711,7 @@ function weaponModel(w){
 
 function itemModel(kind, def){
   if(kind==='mod') return modModel(def.mod);
-  if(kind==='plane') return buildModel(def.id, 2);
+  if(kind==='plane') return buildVehicle(def.id, 2);
   return weaponModel(def);
 }
 function frameCamera(obj, cam, aspect, isPlane){
@@ -8365,7 +8738,7 @@ function thumbFor(kind, def){
   const was = pv.cur ? pv.cur.visible : false, spin = pv.holder.rotation.y;
   if(pv.cur) pv.cur.visible = false;
   pv.holder.rotation.y = 0;
-  if(kind==='mod' && def.mod!=='plane') obj.rotation.set(0.1, 2.3, 0);
+  if((kind==='mod' && def.mod!=='plane') || (kind==='plane' && def.cls!=='plane')) obj.rotation.set(0.1, 2.3, 0);
   else if(kind==='plane' || kind==='mod'){ obj.rotation.set(0.35, 2.35, 0.12); }
   else obj.rotation.set(0.25, 2.5, 0);
   pv.holder.add(obj);
@@ -8391,7 +8764,7 @@ function setPreview(kind, def){
   const nm = $('previewName');
   if(nm){
     if(kind==='plane'){
-      nm.innerHTML = '<b>'+def.name+'</b><span>'+(def.future ? 'Experimental · ' : def.jet ? 'Jet · ' : 'Piston · ')
+      nm.innerHTML = '<b>'+def.name+'</b><span>'+(def.future ? 'Experimental · ' : def.cls==='tank' ? 'Tank · ' : def.cls==='ship' ? 'Ship · ' : def.jet ? 'Jet · ' : 'Piston · ')
         +'boost '+boostCap(def).toFixed(0)+'s · lock '+lockTime(def).toFixed(1)+'s</span>';
     } else nm.innerHTML = '<b>'+def.name+'</b><span>'+(def.cls==='ord' ? 'Ordnance' : 'Gun')+' · '+def.dmg+' dmg'+(def.n>1 ? ' ×'+def.n : '')+'</span>';
   }
@@ -8409,7 +8782,7 @@ let previewTick = function(dt){
     pv.cur = itemModel(previewItem.kind, previewItem.def);
     pv.holder.add(pv.cur);
     pv.curKey = key;
-    pv.cur.rotation.set(previewItem.kind==='plane' ? 0.18 : 0.2, 0, 0.0);
+    pv.cur.rotation.set(previewItem.def.cls==='tank' || previewItem.def.cls==='ship' ? 0.02 : 0.18, 0, 0.0);
     frameCamera(pv.cur, pv.cam, w/h, previewItem.kind==='plane');
   }
   pv.spin += dt*0.0006;
@@ -8575,24 +8948,31 @@ function fadeTo(fn){ if(fadeDo) return; fadeT=0; fadeDo=fn; $('fade3').classList
 function stepFade(rdt){ if(!fadeDo) return; fadeT+=rdt; if(fadeT>0.28){ const f=fadeDo; fadeDo=null; if(S) f(); $('fade3').classList.remove('on'); } }
 function jumpOut(){
   if(!S || !S.discovery || S.walk || S.plane.dead) return;
-  const pl=S.plane, yaw=new THREE.Euler().setFromQuaternion(pl.quat,'YXZ').y; forwardOf(pl,_fwd);
+  const pl=S.plane, gr=isG(pl), yaw=gr?look.yaw:new THREE.Euler().setFromQuaternion(pl.quat,'YXZ').y; forwardOf(pl,_fwd);
   if(!AVATAR){ AVATAR=makeAvatar(); } scene.add(AVATAR);
-  const fy=floorY(pl.pos.x,pl.pos.z), high=pl.pos.y-fy>35;
+  const fy=floorY(pl.pos.x,pl.pos.z), high=!gr&&pl.pos.y-fy>35;
   const w=S.walk={ pos:pl.pos.clone(), vx:_fwd.x*Math.min(pl.speed,60)*0.6, vz:_fwd.z*Math.min(pl.speed,60)*0.6, vy:-2, face:yaw, phase:0, lean:0, ground:false, dive:high, chute:false, chuteT:0, info:{ swim:false, v:0 }, px:0, pz:0, list:[], cam:high?9:4, first:false, t:0 };
   w.pos.y-=2.5;
+  if(gr){ const s=stepOff(pl); w.pos.copy(s); w.vx=w.vz=0; w.vy=0; pl.v=pl.w=0; hud.classList.remove('drive'); }
   S.orbit={ a:Math.atan2(pl.pos.z-w.pos.z,pl.pos.x-w.pos.x), v:0 };
   look.yaw=yaw; look.pitch=high?-0.35:-0.1; look.lift=null;
   for(const e of S.enemies){ e.roam=true; e.wp=null; } S.ebullets=[]; focusOn=false; focusBlend=0; timeScale=1; lockedTgt=null;
   pl.mesh.userData.cockpitHide&&pl.mesh.userData.cockpitHide.forEach(o=>o.visible=true);
-  mouse.down=mouse.rdown=false; hud.classList.add('walk'); $('hud-keys').innerHTML='<b>WASD</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>Space</b> jump &nbsp; <b>F</b> lift &nbsp; <b>C</b> camera &nbsp; <b>E</b> back to the plane &nbsp; <b>P/Esc</b> pause'; GRASS.x=1e9; camera.near=0.12; camera.up.set(0,1,0); camera.updateProjectionMatrix(); wantLook(true);
-  toast(high?'Freefall! SPACE opens your parachute':'You\u2019re on foot. E calls your plane back');
+  mouse.down=mouse.rdown=false; hud.classList.add('walk'); $('hud-keys').innerHTML='<b>WASD</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Shift</b> run &nbsp; <b>Space</b> jump &nbsp; <b>F</b> lift &nbsp; <b>C</b> camera &nbsp; <b>E</b> back to your '+pl.cls+' &nbsp; <b>P/Esc</b> pause'; GRASS.x=1e9; camera.near=0.12; camera.up.set(0,1,0); camera.updateProjectionMatrix(); wantLook(true);
+  toast(high?'Freefall! SPACE opens your parachute':gr?'You\u2019re on foot. Your '+pl.cls+' waits for you':'You\u2019re on foot. E calls your plane back');
 }
 function leaveWalk(){
   if(S) S.walk=null; if(AVATAR&&AVATAR.parent) AVATAR.parent.remove(AVATAR);
   hud.classList.remove('walk'); $('hud-keys').innerHTML=KEYS_FLY; if(GRASS.mesh) GRASS.mesh.visible=false; $('prompt3').style.display='none'; wantLook(false); camera.near=0.4; camera.updateProjectionMatrix(); TP.L=TP.R=null; TP.mx=TP.my=0;
 }
+/* dry land beside the vehicle, or the water if there is none close by */
+function stepOff(pl){
+  const x=pl.pos.x, z=pl.pos.z; for(let r=pl.B+2.2;r<(pl.cls==='ship'?130:12);r+=3) for(let i=0;i<16;i++){ const a=pl.yaw+i*0.3927, X=x+Math.cos(a)*r, Z=z+Math.sin(a)*r, h=meshGroundY(X,Z); if(h>0.4&&solidTop(X,Z)<h+1&&!wallAt(X,Z,h)) return new THREE.Vector3(X,h+0.4,Z); }
+  return new THREE.Vector3(x+Math.cos(pl.yaw)*(pl.B+2.5),0.2,z-Math.sin(pl.yaw)*(pl.B+2.5));
+}
 function climbIn(){
   if(!S||!S.walk||fadeDo) return;
+  if(isG(S.plane)){ fadeTo(()=>{ if(!S.walk) return; const w=S.walk, pl=S.plane, far=Math.hypot(w.pos.x-pl.pos.x,w.pos.z-pl.pos.z)>30; if(pl.cls==='tank'&&far){ const s=findSpot('tank',w.pos.x,w.pos.z,4,60); if(s) placeUnit(pl,s.x,s.z,look.yaw); } leaveWalk(); hud.classList.add('drive'); $('hud-keys').innerHTML=CLS[pl.cls].keys; look.yaw=pl.yaw; look.pitch=-0.08; S.camSnap=true; wantLook(true); toast(pl.cls==='tank'?'Back in the tank':'Back aboard'); }); return; }
   fadeTo(()=>{ if(!S.walk) return; const w=S.walk, pl=S.plane, yaw=look.yaw, sx=-Math.sin(yaw), sz=-Math.cos(yaw); let top=-1e9;
     for(let d=0;d<=1600;d+=25) for(const s of [-20,0,20]) top=Math.max(top,floorY(w.pos.x+sx*d-sz*s,w.pos.z+sz*d+sx*s));
     pl.pos.set(w.pos.x,Math.min(2300,Math.max(top+80,w.pos.y+60)),w.pos.z); pl.quat.setFromEuler(new THREE.Euler(0,yaw,0,'YXZ')); pl.speed=pl.def.vMax*0.72; pl.throttle=0.72; pl.bank=0; pl.ci={p:0,y:0,r:0}; pl.mesh.position.copy(pl.pos); pl.mesh.quaternion.copy(pl.quat);
@@ -8648,7 +9028,7 @@ function updateWalk(dt){
     if(w.vy<=0&&w.pos.y<=gy){ w.pos.y=gy; w.ground=true; if(w.dive||w.chute) toast(w.info.swim?'Splash! Swim with WASD':'Landed! Walk with WASD, run with SHIFT'); w.vy=0; w.dive=w.chute=false; }
   }
   const hd=Math.hypot(w.pos.x,w.pos.z); if(hd>S.bound){ w.pos.x*=S.bound/hd; w.pos.z*=S.bound/hd; }
-  orbitPlane(rdt); for(const e of S.enemies) if(!e.dead) enemyThink(e,rdt); S.enemies=S.enemies.filter(e=>!e.dead); stepBullets(rdt); collectPickups(rdt); stepPuffs(rdt); updateDiscovery(dt);
+  if(isG(pl)){ pl.v*=1-Math.min(1,2*rdt); poseUnit(pl,rdt); pl.fuel=Math.min(maxFuel(),pl.fuel+2.5*rdt); pl.boostLeft=pl.boostCap; } else orbitPlane(rdt); stepWrecks(rdt); for(const e of S.enemies) if(!e.dead) enemyThink(e,rdt); S.enemies=S.enemies.filter(e=>!e.dead); stepBullets(rdt); collectPickups(rdt); stepPuffs(rdt); updateDiscovery(dt);
   if(!S.walk) return;
   if(S.warnT>0) S.warnT-=dt;
   for(const st of SITES.stars) if(!st.got&&Math.abs(st.y-w.pos.y-1)<2.4&&Math.hypot(st.x-w.pos.x,st.z-w.pos.z)<2.3){ st.got=true; S.stars=(S.stars||0)+1; const v=350; S.earned+=v; toast('\u2605 Gold star '+S.stars+' of '+SITES.stars.length+'  \u00b7  '+st.site.name+'  \u00b7  +'+money(v)); }
@@ -8690,7 +9070,7 @@ function walkHUD(w){
   if(hurtT>0){ hurtT=0; $('hurt').style.opacity=0; }
   let n=0, near=null, nd=1e9; const put=(x,y,z,txt,cls)=>{ _v.set(x,y,z); if(!toScreen(_v,_sp).on) return; const el=tag(n++); el.className='tag3 '+cls; el.style.left=_sp.x+'px'; el.style.top=_sp.y+'px'; el.textContent=txt; };
   for(const L of S.landmarks){ const d=Math.hypot(L.x-w.pos.x,L.z-w.pos.z); if(d<nd){ nd=d; near=L; } if(d>90&&d<1600) put(L.x,L.ground+30,L.z,(L.found?'\u2713 ':'\u25c6 ')+L.name.toUpperCase()+'  '+Math.round(d)+'m','land'+(L.found?' found':'')); }
-  put(S.plane.pos.x,S.plane.pos.y+8,S.plane.pos.z,'YOUR PLANE','ally');
+  put(S.plane.pos.x,S.plane.pos.y+8,S.plane.pos.z,'YOUR '+S.plane.cls.toUpperCase(),'ally');
   for(const st of SITES.stars) if(!st.got&&st.site.near){ const d=Math.hypot(st.x-w.pos.x,st.y-w.pos.y,st.z-w.pos.z); if(d<16) put(st.x,st.y+0.8,st.z,'\u2605','flag'); }
   for(let i=0;i<tagPool.length;i++) tagPool[i].style.display=i<n?'block':'none';
   const site=SITES.list.find(s=>Math.hypot(s.x-w.pos.x,s.z-w.pos.z)<s.r+12); w.inTight=false;
@@ -8701,7 +9081,7 @@ function walkHUD(w){
   if(q&&q.inside){ const l=q.l; h=l.at<0?'<b>Lift moving</b>':'<b>Pick a floor</b> '+l.levels.map((_,i)=>'<kbd'+(i===l.at?' class="on"':'')+' data-floor="'+i+'">'+(i+1)+'</kbd>'+(l.names[i]!==String(i+1)?l.names[i]:'')).join(' ')+' <kbd data-act="f">F</kbd>next'; }
   else if(q&&q.l.at!==q.k) h='<kbd data-act="f">F</kbd>'+(q.l.target===q.k?'lift is coming':'call the lift'); else if(q) h='<b>Step inside the lift</b>';
   else if(w.dive&&!w.chute) h='<kbd data-act="space">SPACE</kbd>open parachute';
-  h+=(h?'<br>':'')+'<kbd data-act="e">E</kbd>'+(w.dive||w.chute?'back in the plane':'call your plane'); setPrompt(h);
+  h+=(h?'<br>':'')+'<kbd data-act="e">E</kbd>'+(w.dive||w.chute?'back in the plane':S.plane.cls==='ship'?'back to your ship':'call your '+S.plane.cls); setPrompt(h);
   $('lead3').classList.remove('on'); $('lock3').classList.remove('on'); $('lockHint3').classList.remove('on'); $('scope3').classList.remove('on'); $('tipBox3').style.display='none';
 }
 addEventListener('keydown', e=>{
@@ -8712,6 +9092,212 @@ addEventListener('keydown', e=>{
 /* the prompt can be tapped */
 $('prompt3').addEventListener('pointerdown', e=>{ const f=e.target.dataset.floor, a=e.target.dataset.act; if(f!==undefined) useLift(+f); else if(a==='f') useLift(); else if(a==='e'){ if(S&&S.walk) climbIn(); else jumpOut(); } else if(a==='fire') TP.fire=true; else if(a==='space'){ keys[' ']=true; setTimeout(()=>{ keys[' ']=false; },150); } });
 addEventListener('pointerup', ()=>{ TP.fire=false; });
+
+/* ============================================================
+   ON THE GROUND AND ON THE WATER
+   How tanks and ships move, aim and fight. The player, the enemy
+   and your war fleet all use the same driving code.
+   ============================================================ */
+const isG = u => !!u && (u.cls==='tank' || u.cls==='ship');
+/* the middle of a unit: what you aim at */
+function centreOf(u, out){ out=out||new THREE.Vector3(); out.copy(u.pos); if(u.cls==='tank') out.y+=1.35*u.k; else if(u.cls==='ship') out.y+=u.H; return out; }
+function makeUnit(cls, spec, mul, mesh){
+  scene.add(mesh); const U=mesh.userData, L=U.len, B=spec.m.B||0;
+  const v=(spec.v || spec.speed*CLS[cls].vk)*(mul.speed||1);
+  return { cls, mesh, def:{ vMax:v, turn:spec.turn*(mul.turn||1) }, pos:new THREE.Vector3(), quat:new THREE.Quaternion(), yaw:0, v:0, w:0, speed:0, throttle:0, bank:0, L, k:cls==='tank'?spec.m.k:1, R:cls==='tank'?3.6*spec.m.k:L/2, B:cls==='tank'?1.9*spec.m.k:B*(spec.m.tri3?2.1:1), H:cls==='ship'?Math.max(2.2,L*0.05):0, up:new THREE.Vector3(0,1,0), bob:Math.random()*6, alive:true };
+}
+/* did a round moving a -> b touch this unit? */
+const _sg=new THREE.Vector3(), _sc=new THREE.Vector3();
+function segDist(c, a, b){ _sg.copy(b).sub(a); const l=_sg.lengthSq(), t=l>0?clamp(((c.x-a.x)*_sg.x+(c.y-a.y)*_sg.y+(c.z-a.z)*_sg.z)/l,0,1):0; return Math.hypot(a.x+_sg.x*t-c.x, a.y+_sg.y*t-c.y, a.z+_sg.z*t-c.z); }
+function unitHit(u, a, b, r, pad){
+  if(!isG(u)) return segDist(u.pos,a,b) < r+(pad||0);
+  if(u.cls==='tank') return segDist(centreOf(u,_sc),a,b) < 2.9*u.k+(pad||0);
+  const rr=Math.max(u.B*1.15+0.8,u.L*0.15)+(pad||0), sx=-Math.sin(u.yaw), sz=-Math.cos(u.yaw); for(const q of [0,-0.32,0.32]){ centreOf(u,_sc); _sc.x+=sx*u.L*q; _sc.z+=sz*u.L*q; if(segDist(_sc,a,b)<rr) return true; } return false;
+}
+/* ---------- where each kind can go ---------- */
+function wallAt(x, z, y){
+  const l=SITES.grid.get(Math.floor(x/WCELL)*100003+Math.floor(z/WCELL)); if(!l) return false;
+  for(const o of l){ if(o.k==='box'){ if(o.y1>y+1.2&&o.y0<y+2.4&&x>o.x0-0.4&&x<o.x1+0.4&&z>o.z0-0.4&&z<o.z1+0.4) return true; }
+    else if(o.k==='house'){ if(o.y1<=y+0.8) continue; const c=Math.cos(o.ry),s=Math.sin(o.ry),dx=x-o.x,dz=z-o.z; if(Math.abs(dx*c-dz*s)<o.hw+0.3&&Math.abs(dx*s+dz*c)<o.hd+0.3) return true; }
+    else if(o.k==='ring'){ if(o.y1>y+1&&o.y0<y+2&&Math.hypot(x-o.x,z-o.z)<o.r1+0.4) return true; } }
+  return false;
+}
+function tankOK(x, z, y, reach){ const h=meshGroundY(x,z); if(h<0.7) return false; if(y!==undefined && Math.abs(h-y)>reach*0.8+0.5) return false; return solidTop(x,z)<h+1 && !wallAt(x,z,h); }
+function shipOK(x, z){ return TERRAIN.groundY(x,z) < -2.2; }
+function canStand(u, x, z){
+  const c=Math.cos(u.yaw), q=Math.sin(u.yaw), R=u.R, B=u.B;
+  if(S && S.arena){ if(Math.abs(x)>S.bound||Math.abs(z)>S.bound) return false; const base=u.pos.y; for(const [a,b] of [[-B,-R],[B,-R],[-B,R],[B,R],[-B,0],[B,0]]) if(arenaFloor(x+a*c+b*q,z-a*q+b*c)>base+1) return false; return true; }
+  if(u.cls==='tank'){ for(const [a,b] of [[-B,-R],[B,-R],[-B,R],[B,R]]) if(!tankOK(x+a*c+b*q,z-a*q+b*c,u.pos.y,R)) return false; return true; }
+  for(const [a,b] of [[0,-R],[0,R],[-B,-R*0.4],[B,-R*0.4],[-B,R*0.5],[B,R*0.5]]) if(!shipOK(x+a*c+b*q,z-a*q+b*c)) return false; return true;
+}
+/* somewhere this kind can start, near a place */
+function findSpot(cls, cx, cz, r0, r1, big){
+  for(let k=0;k<5;k++){ for(let t=0;t<50;t++){ const a=Math.random()*TAU, r=r0+Math.random()*(r1-r0), x=cx+Math.cos(a)*r, z=cz+Math.sin(a)*r; if(S&&S.home&&Math.hypot(x-S.home.x,z-S.home.z)>S.bound*0.96) continue; if(Math.hypot(x,z)>TERRAIN.WORLD_R*0.98) continue;
+      if(cls==='tank'){ const h=meshGroundY(x,z); let ok=true; for(const [p,q] of [[0,0],[9,0],[-9,0],[0,9],[0,-9]]) if(!tankOK(x+p,z+q,h,6)){ ok=false; break; } if(ok&&!SITES.list.some(s=>Math.hypot(s.x-x,s.z-z)<s.r*0.8)) return { x, z }; }
+      else if(cls==='ship'){ const m=big||45; let ok=TERRAIN.groundY(x,z)<-5; for(let i=0;ok&&i<8;i++) if(!shipOK(x+Math.cos(i*0.785)*m,z+Math.sin(i*0.785)*m)) ok=false; if(ok) return { x, z }; }
+      else return { x, z }; }
+    r1=r1*1.5+60; if(r0>150) r0*=0.8; }
+  return null;
+}
+function placeUnit(u, x, z, yaw){ u.yaw=yaw||0; u.v=u.w=0; u.pos.set(x,u.cls==='ship'?0:meshGroundY(x,z),z); u.up.set(0,1,0); poseUnit(u,1); }
+/* ---------- driving ---------- */
+const _gx=new THREE.Vector3(), _gz=new THREE.Vector3(), _gm=new THREE.Matrix4(), _gq=new THREE.Quaternion(), _gn=new THREE.Vector3();
+function poseUnit(u, dt){
+  const t=LIFE.time.value, sy=Math.sin(u.yaw), cy=Math.cos(u.yaw);
+  if(u.cls==='tank'){
+    if(S&&S.arena){ u.pos.y=arenaFloor(u.pos.x,u.pos.z); _gn.set(0,1,0); }
+    else { const R=u.R*0.8, W=u.B, x=u.pos.x,z=u.pos.z, f=meshGroundY(x-sy*R,z-cy*R), b=meshGroundY(x+sy*R,z+cy*R), r=meshGroundY(x+cy*W,z-sy*W), l=meshGroundY(x-cy*W,z+sy*W); u.pos.y=Math.max(meshGroundY(x,z),(f+b)/2,(l+r)/2);
+      _gx.set(-sy*2*R,f-b,-cy*2*R); _gz.set(cy*2*W,r-l,-sy*2*W); _gn.crossVectors(_gz,_gx).normalize(); if(_gn.y<0) _gn.negate(); }
+    u.up.lerp(_gn,Math.min(1,9*dt)).normalize(); _gz.set(sy,0,cy); _gz.addScaledVector(u.up,-_gz.dot(u.up)).normalize(); _gx.crossVectors(u.up,_gz); _gm.makeBasis(_gx,u.up,_gz); u.quat.setFromRotationMatrix(_gm);
+    if(u.pitch) u.quat.multiply(_gq.setFromEuler(_e.set(u.pitch,0,0,'XYZ')));
+    u.mesh.position.copy(u.pos);
+  } else { const s=Math.min(1,30/u.L); u.pos.y=S&&S.arena?2:0; u.quat.setFromEuler(_e.set((Math.sin(t*0.9+u.bob)*0.016+u.v*0.0012)*s,u.yaw,(Math.sin(t*0.7+u.bob*2)*0.028-u.w*0.14)*s,'YXZ')); u.mesh.position.copy(u.pos); u.mesh.position.y+=Math.sin(t*1.1+u.bob)*0.16*s-0.35*Math.max(1,u.L/40); }
+  u.mesh.quaternion.copy(u.quat); if(u.mesh.userData.radar) u.mesh.userData.radar.rotation.y=t*2;
+}
+function driveStep(u, dt, f, s, boost, fast){
+  const ship=u.cls==='ship', big=ship?clamp(u.L/40,0.7,2.4):1; if(u.boostLeft!==undefined){ if(boost) u.boostLeft=Math.max(0,u.boostLeft-dt); else u.boostLeft=Math.min(u.boostCap,u.boostLeft+u.boostCap/12*dt); } u.boosting=!!boost;
+  let want=f*(f<0?0.45:1)*u.def.vMax*(boost?1.6:1)*(fast||1); if(!ship&&!(S&&S.arena)){ const up=-(u.up.x*-Math.sin(u.yaw)+u.up.z*-Math.cos(u.yaw))*Math.sign(want||1); want*=clamp(1-up*1.1,0.45,1.2); }
+  u.pitch=ship?0:clamp((u.v-want)*-0.0022,-0.045,0.045); u.v+=(want-u.v)*Math.min(1,(ship?0.65/big:1.5)*dt); const grip=ship?clamp(Math.abs(u.v)/9,0.12,1):1;
+  u.w+=(s*u.def.turn*grip*(f<0&&!ship?-1:1)-u.w)*Math.min(1,(ship?1.5/big:6)*dt); const oy=u.yaw; u.yaw+=u.w*dt;
+  let hit=false, wedge=false; const stuck=!canStand(u,u.pos.x,u.pos.z), dx=-Math.sin(u.yaw)*u.v*dt, dz=-Math.cos(u.yaw)*u.v*dt;
+  if(stuck){ u.yaw=oy; if(canStand(u,u.pos.x,u.pos.z)){ hit=true; u.w=0; } else { /* wedged: ease back the way that is open */ hit=wedge=true; u.pos.x+=dx; u.pos.z+=dz; if(ship){ const e=20,gx=TERRAIN.groundY(u.pos.x+e,u.pos.z)-TERRAIN.groundY(u.pos.x-e,u.pos.z),gz=TERRAIN.groundY(u.pos.x,u.pos.z+e)-TERRAIN.groundY(u.pos.x,u.pos.z-e),l=Math.hypot(gx,gz)||1; u.pos.x-=gx/l*4*dt; u.pos.z-=gz/l*4*dt; } } }
+  if(!wedge){ const cx=canStand(u,u.pos.x+dx,u.pos.z+dz); if(cx){ u.pos.x+=dx; u.pos.z+=dz; } else { hit=true; const a=canStand(u,u.pos.x+dx,u.pos.z), b=canStand(u,u.pos.x,u.pos.z+dz); if(a) u.pos.x+=dx; else if(b) u.pos.z+=dz; u.v*=1-(a||b?1.2:4)*dt; } }
+  u.speed=Math.abs(u.v); poseUnit(u,dt);
+  /* dust and wake */
+  if(u.speed>3&&Math.random()<dt*(ship?20:16)*(u.isPlayer?1:0.45)&&_near3(u)){ const b=u.R*0.95, sx=(Math.random()-0.5)*u.B*1.6; _v.set(u.pos.x+Math.sin(u.yaw)*b+Math.cos(u.yaw)*sx,u.pos.y+(ship?0.3:0.4),u.pos.z+Math.cos(u.yaw)*b-Math.sin(u.yaw)*sx); const desert=!ship&&!(S&&S.arena)&&bioAt(u.pos.x,u.pos.z,0)>0.4; puff(_v,ship?0xe4edf2:S&&S.arena?0x4a4b4e:desert?0xc4a878:0x7d6c52,ship?2.2+u.B*0.35:1.5*u.k,ship?2.1:1.1,2.4,!ship);
+    if(ship&&u.speed>8){ const q=Math.random()<0.5?-1:1; _v.set(u.pos.x-Math.sin(u.yaw)*b*0.8+Math.cos(u.yaw)*q*u.B*0.7,u.pos.y+0.5,u.pos.z-Math.cos(u.yaw)*b*0.8-Math.sin(u.yaw)*q*u.B*0.7); puff(_v,0xf0f5f8,1.2+u.B*0.2,0.9,2.2); } }
+  return hit;
+}
+function _near3(u){ const c=camera.position; return (u.pos.x-c.x)**2+(u.pos.z-c.z)**2<1.4e6; }
+const wrapPi = a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+function aimTurrets(u, aim, dt, rate){
+  const U=u.mesh.userData; let off=9; U.turrets.forEach((tu,i)=>{ const o=tu.getWorldPosition(_gx), e=wrapPi(Math.atan2(-(aim.x-o.x),-(aim.z-o.z))-u.yaw-tu.rotation.y); tu.rotation.y+=clamp(e,-rate*dt,rate*dt); off=Math.min(off,Math.abs(e)); const gu=U.guns[i], D=gu.userData; gu.rotation.x+=(clamp(Math.atan2(aim.y-o.y-gu.position.y,Math.hypot(aim.x-o.x,aim.z-o.z)),-0.16,1.15)-gu.rotation.x)*Math.min(1,9*dt); if(D.kick>0.001){ D.kick*=Math.exp(-7*dt); gu.position.z=D.z+D.kick; } });
+  return off;
+}
+/* every barrel tip that can point at the target */
+function muzzles(u, aim){
+  const U=u.mesh.userData, out=[]; u.mesh.updateMatrixWorld(true); const l=u.mesh.worldToLocal(_gx.copy(aim)); U.guns.forEach((g,i)=>{ if(U.guns.length>1){ const z=U.turrets[i].position.z; if(z<0&&l.z>Math.abs(l.x)*2.4||z>0&&l.z<-Math.abs(l.x)*2.4) return; } g.userData.kick=u.cls==='tank'?0.55:0.4*u.B/4; for(const m of g.userData.muzzle) out.push(g.localToWorld(new THREE.Vector3(...m))); });
+  return out.length?out:[centreOf(u)];
+}
+/* how far the ground pokes above the straight line between two points */
+function ridge(a, b){ let top=-1e9, at=0; for(let i=1;i<14;i++){ const k=i/14, x=a.x+(b.x-a.x)*k, z=a.z+(b.z-a.z)*k, h=Math.max(TERRAIN.groundY(x,z),solidTop(x,z),0)-(a.y+(b.y-a.y)*k); if(h>top){ top=h; at=k; } } return { h:top, k:at }; }
+/* ---------- the player at the wheel ---------- */
+let assistTgt=null;
+function playerDrive(dt){
+  const pl=S.plane, ship=pl.cls==='ship', A=S.arena; lookEdge(dt);
+  const f=clamp((keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-TP.my,-1,1), s=clamp((keys['a']||keys['arrowleft']?1:0)-(keys['d']||keys['arrowright']?1:0)-TP.mx,-1,1), bo=!!keys['shift']&&f>0&&pl.boostLeft>0;
+  driveStep(pl,dt,f,s,bo,S.discovery?1.7:1); if(A){ A.yaw=pl.yaw; A.v=pl.v; }
+  if(!A&&!S.learn){ pl.fuel-=(0.05+Math.abs(f)*0.16)*(bo?1.6:1)*burnMul()*dt*(S.discovery?0.3:1); if(pl.fuel>24) S.dryWarn=false; if(pl.fuel<=0){ if(S.discovery){ pl.fuel=0.02; if(!S.dryWarn){ S.dryWarn=true; S.warn='Fuel Low \u2014 Find a Crate'; S.warnT=1500; } } else { pl.fuel=0; killPlayer('fuel'); return; } } }
+  if(!ship&&!A&&pl.speed>4) crushTrees(pl);
+  groundCamera(dt); groundAim(dt); aimTurrets(pl,pl.aim,dt,ship?2.6:3.6);
+  if(!A||A.go){ const gun=(mouse.down&&!mouse.touch)||keys[' ']||TP.fire, ord=mouse.rdown||keys['q']||TP.fire, eq=mounted(); eq.forEach((id,i)=>{ const w=wDef(id), c=(pl.cools[id]||0)-dt*1000; pl.cools[id]=c; if(!(w.cls==='ord'?ord:gun)||c>0) return; if(ammoOf(id)<=0&&!S.learn&&!A){ if(!pl.dry[id]){ pl.dry[id]=true; toast(w.name+' \u2014 out of ammo'); } pl.cools[id]=420; return; } fireGround(w); }); }
+  if(A) return; const hd=Math.hypot(pl.pos.x-S.home.x,pl.pos.z-S.home.z);
+  if(hd>S.bound){ S.warn=S.discovery?'Edge of the Map':'Return to Sector'; S.warnT=400; const k=Math.max(S.bound,hd-30*dt)/hd; pl.pos.x=S.home.x+(pl.pos.x-S.home.x)*k; pl.pos.z=S.home.z+(pl.pos.z-S.home.z)*k; }
+  if(pl.hp<maxHP()*0.35){ pl.smoke-=dt; if(pl.smoke<=0){ pl.smoke=0.1; centreOf(pl,_v).y+=1; puff(_v,0x3a3836,2.4,2.2,3,true); } }
+}
+function lookDir(out){ const c=Math.cos(look.pitch); return out.set(-Math.sin(look.yaw)*c,Math.sin(look.pitch),-Math.cos(look.yaw)*c); }
+function groundCamera(dt){
+  const pl=S.plane, ship=pl.cls==='ship', L=pl.L*(pl.k2||1), z=1-0.3*focusBlend, cd=(ship?L*(L>60?0.95:1.2):15*pl.k*(pl.k2||1))*z, ch=(ship?L*(L>60?0.3:0.37):4.9*pl.k*(pl.k2||1)); look.pitch=clamp(look.pitch,-0.9,1.1); const d=lookDir(_fwd).clone();
+  _v2.copy(pl.pos).addScaledVector(d,-cd); _v2.y+=ch; const fl=(x,z)=>S.arena?arenaFloor(x,z):Math.max(floorY(x,z),0);
+  let q=1; for(let i=1;i<=8;i++){ _cv.lerpVectors(pl.pos,_v2,i/8); _cv.y=Math.max(_cv.y,pl.pos.y+2); if(fl(_cv.x,_cv.z)>_cv.y-0.5||(!S.arena&&!ship&&wallAt(_cv.x,_cv.z,_cv.y-1.3))){ q=Math.max(0.25,(i-1)/8); break; } } if(q<1){ _v2.lerpVectors(pl.pos,_v2,q); _v2.y+=ch*(1-q)*0.8; } _v2.y=Math.max(_v2.y,fl(_v2.x,_v2.z)+(ship?2.5:1.3));
+  if(S.camSnap){ S.camSnap=false; camera.position.copy(_v2); } else camera.position.lerp(_v2,Math.min(1,14*dt)); camera.up.set(0,1,0); camera.lookAt(camera.position.x+d.x*50,camera.position.y+d.y*50,camera.position.z+d.z*50); const fv=(66+(pl.boosting?7:0))*(1-0.34*focusBlend); if(Math.abs(camera.fov-fv)>0.05){ camera.fov+=(fv-camera.fov)*Math.min(1,5*dt); camera.updateProjectionMatrix(); }
+}
+/* what the crosshair is on. Close to an enemy, the gunner helps: it
+   aims ahead of a moving target for you */
+function groundAim(dt){
+  const pl=S.plane, d=lookDir(new THREE.Vector3()), o=camera.position; pl.aim=pl.aim||new THREE.Vector3(); let far=1500, cd=o.distanceTo(pl.pos)+pl.R+2;
+  for(let a=cd;a<1500;a+=a<300?6:16){ const x=o.x+d.x*a,y=o.y+d.y*a,z=o.z+d.z*a; if(y<(S.arena?arenaFloor(x,z):Math.max(floorY(x,z),0))){ far=a; break; } if(y>2600) break; }
+  if(S.arena) for(const g of S.arena.targets){ if(!g.alive) continue; const nx=Math.sin(g.yaw||0),nz=Math.cos(g.yaw||0),dn=d.x*nx+d.z*nz; if(Math.abs(dn)<0.05) continue; const a=((g.x-o.x)*nx+(g.z-o.z)*nz)/dn; if(a>cd&&a<far&&Math.hypot(o.x+d.x*a-g.x,o.y+d.y*a-g.y,o.z+d.z*a-g.z)<g.s*0.72) far=a; }
+  assistTgt=null; let best=null, bw=1e9; const list=S.learn?(S.balloons||[]).filter(b=>!b.dead).map(b=>({ pos:_gBal(b), balloon:b, speed:0 })):S.enemies;
+  if(!S.arena) for(const e of list){ if(e.dead) continue; const c=e.balloon?e.pos:centreOf(e,_sc), dist=c.distanceTo(o); if(dist>1700) continue; _toT.copy(c).sub(o).normalize(); const an=Math.acos(clamp(_toT.dot(d),-1,1)), lim=0.045+(isG(e)?e.R*0.8:7)/dist; if(an<lim&&an/lim<bw){ bw=an/lim; best=e; } }
+  if(best){ const w=wDef(mounted()[0])||WEAPONS[0], c=best.balloon?best.pos.clone():centreOf(best), t=c.distanceTo(pl.pos)/(w.spd*U3.bullet); if(!best.balloon){ forwardOf(best,_v); c.addScaledVector(_v,(best.speed||0)*(best.v<0?-1:1)*t*(best.frozen>0?0:1)); } pl.aim.copy(c); assistTgt=best; } else pl.aim.copy(o).addScaledVector(d,far);
+}
+const _gBal=b=>new THREE.Vector3(b.x,b.y+5.5,b.z);
+function fireGround(w){
+  const pl=S.plane, ef=EF(), free=S.learn||S.arena; pl.cools[w.id]=w.rate*rateMul(); if(!free){ spendAmmo(w.id,1); S.spent++; S.used[w.id]=(S.used[w.id]||0)+1; P.rounds++; }
+  const ord=w.cls==='ord', torp=w.kind==='torp'; let M; if(torp){ pl.mesh.updateMatrixWorld(true); M=[new THREE.Vector3(pl.pos.x,0.4,pl.pos.z)]; } else if(ord){ pl.mesh.updateMatrixWorld(true); M=pl.mesh.userData.alt.map(m=>pl.mesh.localToWorld(new THREE.Vector3(...m))); } else M=muzzles(pl,pl.aim);
+  let homing=(lockedTgt&&lockedTgt.frozen>0&&!lockedTgt.dead)?lockedTgt:null;
+  /* aiming at something just behind a hump or a cliff edge: the gunner lobs it over */
+  if(!homing&&!torp&&!S.arena&&assistTgt&&!assistTgt.balloon&&isG(assistTgt)&&!assistTgt.dead&&ridge(M[0],centreOf(assistTgt)).h>-1) homing=assistTgt;
+  const sp=w.spread*spreadMul()*0.35*(1-0.65*focusBlend), speed=w.spd*U3.bullet*(torp?1:ef.bSpeedMul);
+  /* a locked target behind a hill: lob it over the top */
+  let over=null; if(homing&&!torp){ const c=centreOf(homing), g=ridge(M[0],c); if(g.h>-1) over=new THREE.Vector3(M[0].x+(c.x-M[0].x)*g.k,M[0].y+(c.y-M[0].y)*g.k+g.h+14+M[0].distanceTo(c)*0.06,M[0].z+(c.z-M[0].z)*g.k); }
+  for(let i=0;i<w.n;i++){ const from=M[(i+S.shots)%M.length].clone(), dir=(over||pl.aim).clone().sub(from).normalize(); if(torp){ dir.y=0; dir.normalize(); const a=(i-(w.n-1)/2)*0.07,c=Math.cos(a),q=Math.sin(a); dir.set(dir.x*c-dir.z*q,0,dir.x*q+dir.z*c); from.addScaledVector(dir,pl.B+4); if(homing&&homing.cls!=='ship') toast('Torpedoes only hit ships'); }
+    dir.x+=(Math.random()-0.5)*sp; if(!torp) dir.y+=(Math.random()-0.5)*sp; dir.z+=(Math.random()-0.5)*sp; if(ord&&!torp&&w.n>2){ from.x+=(Math.random()-0.5)*1.4; from.y+=(Math.random()-0.5)*0.8; }
+    S.bullets.push({ pos:from,dir:dir.normalize(),speed,life:torp?15:w.kind==='rocket'?4.2:2.3,dmg:w.dmg,kind:w.kind,tracer:w.tracer,splash:(w.splash||0)*U3.splash,burn:w.burn||0,pierce:w.pierce||0,hit:null,trail:0,size:w.kind==='shell'?0.3+Math.min(0.6,w.dmg/300):0.28,homing:torp&&homing&&homing.cls!=='ship'?null:homing,over }); S.shots++; }
+  if(!torp) for(const m of M.slice(0,3)){ const b=w.kind==='bullet'?0.6:Math.min(4.5,(pl.cls==='tank'?0.9:1.4)+w.dmg/80); puff(m,homing?0xff8ac8:0xffd27a,b,0.09,1.8); if(w.kind!=='bullet') for(let i=0;i<3;i++) puff(m,0x9a9a96,b*(0.5+Math.random()*0.4),0.55,2.2,true); } else for(let i=0;i<4;i++) puff(M[0],0xe8f0f4,3,0.8,2,true);
+  if(ammoOf(w.id)<=0&&!pl.dry[w.id]&&!free){ pl.dry[w.id]=true; toast(w.name+' \u2014 out of ammo'); }
+}
+/* tanks push trees over */
+let _crushT=0;
+function crushTrees(u){
+  if(_crushT-->0) return; _crushT=6; const ci=Math.floor(u.pos.x/TREE_CELL), cj=Math.floor(u.pos.z/TREE_CELL); let n=0; for(let a=-1;a<2;a++) for(let b=-1;b<2;b++){ const t=treeCell(ci+a,cj+b); for(let i=0;i<t.length;i+=9){ if(t[i+3]<0.05) continue; const dx=t[i]-u.pos.x, dz=t[i+2]-u.pos.z; if(dx*dx+dz*dz<(u.R*0.95)**2){ t[i+3]=0.01; n++; _v.set(t[i],t[i+1]+3,t[i+2]); puff(_v,0x4a5a2c,1.5,0.7,2.2,true); } } } if(n) updateTrees(camera.position,QUALITY[qLevel],true);
+}
+
+/* ---------- the enemy (and your fleet) at the wheel ---------- */
+function groundAI(u, dt, tgt, o){
+  const c=centreOf(tgt,_sc).clone(), dx=c.x-u.pos.x, dz=c.z-u.pos.z, flat=Math.hypot(dx,dz), dist=Math.hypot(flat,c.y-u.pos.y); u.losT=(u.losT||0)-dt; if(u.losT<=0){ u.losT=0.5+Math.random()*0.4; centreOf(u,_gz); _gz.y+=1; u.los=ridge(_gz,c).h<0; } const keep=o.range*(u.los?0.62:0.14);
+  u.weT=(u.weT||0)-dt; if(u.weT<=0){ u.weT=2.5+Math.random()*4; u.weave=(Math.random()-0.5)*0.9; u.side=Math.random()<0.5?-1:1; u.pace=0.6+Math.random()*0.4; }
+  const to=Math.atan2(-dx,-dz); let want, thr=1; if(u.avoidT>0){ u.avoidT-=dt; want=u.avoidYaw; thr=u.backT>0?-0.8:0.8; if(u.backT>0) u.backT-=dt; } else if(flat>keep) want=to+u.weave; else if(flat<keep*0.4) want=to+u.side*2.4; else { want=to+u.side*1.45; thr=u.pace*0.75; }
+  const e=wrapPi(want-u.yaw); if(u.cls==='tank'&&Math.abs(e)>1.1&&thr>0) thr*=0.35; const hit=driveStep(u,dt,thr,clamp(e*2.2,-1,1),false);
+  if(hit&&!(u.avoidT>0)){ let best=null,bs=-1; for(const q of [0.8,-0.8,1.5,-1.5,2.3,-2.3,3.1]){ const y=u.yaw+q, r=u.R*2+18, ok=u.cls==='tank'?tankOK(u.pos.x-Math.sin(y)*u.R*2.2,u.pos.z-Math.cos(y)*u.R*2.2,u.pos.y,u.R*2.2):shipOK(u.pos.x-Math.sin(y)*r,u.pos.z-Math.cos(y)*r); const sc=(ok?4:0)-Math.abs(wrapPi(y-to))+Math.random()*0.6; if(sc>bs){ bs=sc; best=y; } } u.avoidT=1.6+Math.random()*1.4; u.backT=0.7; u.avoidYaw=best===null?u.yaw+Math.PI:best; }
+  /* aim ahead, check the shot is clear, fire */
+  const bs=o.bspd*U3.bullet, t=dist/bs; forwardOf(tgt,_v); c.addScaledVector(_v,(tgt.speed||0)*(tgt.v<0?-1:1)*t*o.lead); u.aimP=(u.aimP||c.clone()).lerp(c,Math.min(1,5*dt)); const off=aimTurrets(u,u.aimP,dt,1.7); u.cool-=dt*1000;
+  if(u.cool<=0&&dist<o.range*U3.range&&off<0.09&&!tgt.dead){
+    const clear=u.los;
+    u.cool=clear?o.rate*(0.85+Math.random()*0.35):350; if(!clear) return; const M=muzzles(u,c), n=o.twin?2:1; for(let i=0;i<n;i++){ const from=M[i%M.length].clone(), dir=c.clone().sub(from).normalize(), sp=o.spread; dir.x+=(Math.random()-0.5)*sp; dir.y+=(Math.random()-0.5)*sp*0.7; dir.z+=(Math.random()-0.5)*sp; const b={ pos:from,dir:dir.normalize(),speed:bs,life:2.2,dmg:o.dmg,tracer:o.ally?'#cfe0a8':'#ff8a5a',size:0.42,kind:'shell',trail:0 }; if(o.ally){ b.ally=true; S.bullets.push(b); } else S.ebullets.push(b); }
+    puff(M[0],0xffd27a,2.4,0.09,1.8); puff(M[0],0x9a9a96,2.2,0.8,2.6,true);
+  }
+}
+function enemyOpts(e){ const d=ENEMY[e.type]; return { range:d.range, rate:d.rate, dmg:d.dmg, bspd:d.bspd, lead:d.lead, spread:d.spread, twin:d.twin }; }
+function groundEnemy(e, dt){
+  const d=ENEMY[e.type], pl=S.plane;
+  if(e.roam){ if(e.pos.distanceTo(pl.pos)<(e.aggro||900)*0.6&&!pl.dead&&!S.walk){ e.roam=false; toast(d.name+' has spotted you'); }
+    else { if(!e.wp||Math.hypot(e.wp.x-e.pos.x,e.wp.z-e.pos.z)<e.R+15||(e.wpT-=dt)<0){ const s=findSpot(e.cls,(e.home||e.pos).x,(e.home||e.pos).z,40,300); e.wp=s||{ x:e.pos.x+1,z:e.pos.z }; e.wpT=30; } const y=wrapPi(Math.atan2(-(e.wp.x-e.pos.x),-(e.wp.z-e.pos.z))-e.yaw); if(driveStep(e,dt,Math.abs(y)>1?0.3:0.5,clamp(y*2,-1,1),false)) e.wp=null; return; } }
+  groundAI(e,dt,(S.war&&e.wtgt&&!e.wtgt.dead)?e.wtgt:pl,enemyOpts(e));
+  const hd=Math.hypot(e.pos.x-S.home.x,e.pos.z-S.home.z); if(hd>S.bound+150){ const x=S.home.x+(e.pos.x-S.home.x)*0.997,z=S.home.z+(e.pos.z-S.home.z)*0.997; if(canStand(e,x,z)){ e.pos.x=x; e.pos.z=z; } }
+  if(e.hp<e.maxhp*0.35){ e.smoke-=dt; if(e.smoke<=0){ e.smoke=0.12; centreOf(e,_v).y+=1; puff(_v,0x3a3836,2.6,2.2,3,true); } }
+}
+/* keep ground units from parking inside each other */
+function spreadUnits(dt){
+  const l=[S.plane,...S.enemies,...(S.allies||[])].filter(u=>isG(u)&&!u.dead); for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i],b=l[j]; if(a.cls!==b.cls) continue; const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz)||0.1,m=(a.cls==='tank'?(a.R+b.R)*0.8:(a.B+b.B)*0.8+(a.R+b.R)*0.45); if(d<m){ const p=(m-d)*Math.min(1,3*dt)*0.5; for(const [u,s] of [[a,-1],[b,1]]){ const x=u.pos.x+dx/d*p*s,z=u.pos.z+dz/d*p*s; if(canStand(u,x,z)){ u.pos.x=x; u.pos.z=z; } } } }
+}
+/* planes diving on something below: come in, fire, climb away, turn round */
+function strafe(e, tgt, dt){
+  const c=centreOf(tgt,_sc); _toT.copy(c).sub(e.pos); const dist=_toT.length(); e.sfT=(e.sfT||0)-dt;
+  forwardOf(e,_fwd); const sink=Math.max(0,-_fwd.y)*e.speed, alt=e.pos.y-floorY(e.pos.x,e.pos.z), slow=e.speed<e.def.vMax*0.5, far=dist>680;
+  if(e.sf!=='out'&&!far&&(dist<Math.max(210,e.speed*1.6)||alt<45+sink*1.15)){ e.sf='out'; e.sfT=3.6+Math.random()*2.2; e.sfA=Math.random()*TAU; } if(e.sf==='out'&&(far||(e.sfT<=0&&dist>420))) e.sf='in';
+  if(e.sf==='out') _toT.set(c.x+Math.cos(e.sfA)*900-e.pos.x,c.y+330-e.pos.y,c.z+Math.sin(e.sfA)*900-e.pos.z);
+  /* first level off and climb, then turn away */
+  if(e.sf==='out'&&(_fwd.y<0.12||alt<110)) _toT.set(_fwd.x,0.45,_fwd.z);
+  /* a long way off: fly back level, dive only when close */
+  if(e.sf!=='out'&&far) _toT.y=clamp(Math.max(c.y,floorY(e.pos.x,e.pos.z))+260-e.pos.y,-dist*0.35,dist*0.3);
+  /* never climb until the speed is gone */
+  if(slow&&_toT.y>0) _toT.y*=0.15; e.sfSlow=slow||far;
+  _toT.normalize(); const ctrl=steerToward(e,_toT,2.6); /* heavy bombers get help turning round */ if(far||e.sf==='out') rotateLocal(e,0,ctrl.yaw*0.5*dt,0); if(e.sf==='out') terrainGuard(e,ctrl,3.2,80,260); else terrainGuard(e,ctrl,1.3,28,110); if(e.sf!=='out') ctrl.boost=false; return { ctrl, dist, dir:_toT, c };
+}
+/* tanks and ships cannot dodge like a plane, so early fights hit them more softly */
+function armourEase(){ const sh=S.plane.cls==='ship', w=S.war?({recruit:3,veteran:6,ace:9,legend:12}[warDiff]||6):S.discovery?2:P.wave; return Math.min(sh?0.5:0.7,(sh?0.16:0.26)+(w-1)*(sh?0.017:0.024)); }
+/* a last-moment pull-up, so nobody crashes just from attacking */
+function pullUp(e, dt){ const f=floorY(e.pos.x,e.pos.z)+18; if(e.pos.y<f){ e.pos.y=f; forwardOf(e,_fwd); if(_fwd.y<0.25) rotateLocal(e,2.4*dt,0,0); e.mesh.position.copy(e.pos); } }
+/* ---------- wrecks: tanks burn, ships go down ---------- */
+function addWreck(u){ if(!u.mesh.parent) return; u.mesh.traverse(o=>{ if(o.isMesh) o.material=amat('burnt'); }); (S.wrecks||(S.wrecks=[])).push({ u,t:0 }); if(S.wrecks.length>8){ const o=S.wrecks.shift(); dropFlier(o.u); } }
+function stepWrecks(dt){ if(!S.wrecks) return; for(const w of S.wrecks){ w.t+=dt; const u=w.u,m=u.mesh; if(u.cls==='ship'){ m.position.y-=dt*(0.4+u.L*0.022); m.rotation.z+=dt*0.05; m.rotation.x+=dt*0.025; } if(w.t<11&&Math.random()<dt*9){ _v.copy(m.position); _v.y=Math.max(_v.y+1.5,1); _v.x+=(Math.random()-0.5)*u.B*2; puff(_v,Math.random()<0.3?0xff9a40:0x2e2b28,2+u.B*0.4,1.8,3,true); } if(w.t>(u.cls==='ship'?14:40)){ w.done=true; dropFlier(u); } } S.wrecks=S.wrecks.filter(w=>!w.done); }
+
+/* ---------- which battlefield suits who is fighting ---------- */
+let LAND_SPOTS=[[-50,-3800],[2350,-3050],[1000,2800],[-800,-2750],[250,-50],[1000,-2900],[4000,1800],[-1850,-950],[-1550,1900],[1300,1000],[-4850,-350]];
+/* open country first: a tank fight in thick forest is no fun */
+function landSpots(){ if(!LAND_SPOTS.sorted){ const f=p=>{ let n=0; for(let i=0;i<40;i++){ const a=i*2.4,r=i*13; n+=fieldAt(LANDUSE.forest,p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r)>0.3?1:0; } return n; }; LAND_SPOTS=LAND_SPOTS.map(p=>[p[0],p[1],f(p)]).sort((a,b)=>a[2]-b[2]).slice(0,7); LAND_SPOTS.sorted=true; } return LAND_SPOTS; }
+const SEA_SPOTS=[[-2600,4000],[-3600,3600],[-1800,4600],[-4300,3300],[-2400,4500]], COAST_SPOTS=[[-1700,2950],[-3800,2350],[-200,4600],[-4550,1750]];
+function battleField(forms, n){
+  const land=forms.includes('tank'), sea=forms.includes('ship'), l=land&&sea||sea&&P.cls!=='ship'||land&&P.cls==='ship'?COAST_SPOTS:sea?SEA_SPOTS:land?landSpots():SORTIE_SPOTS; return l[(n||0)%l.length];
+}
+function boundFor(cls){ return cls==='tank'?1150:cls==='ship'?1600:SECTOR_R; }
+/* put the player down, ready to go */
+function deployPlayer(x, z, r){
+  const pl=S.plane; if(!isG(pl)){ placePlayer(x,z+900,0,600); return; }
+  const s=findSpot(pl.cls,x,z,0,r||350,Math.max(45,pl.L*0.7))||findSpot(pl.cls,x,z,0,1400)||{ x,z }; placeUnit(pl,s.x,s.z,Math.atan2(-(S.home.x-s.x),-(S.home.z-s.z))||0); look.yaw=pl.yaw; look.pitch=pl.cls==='ship'?-0.12:-0.06; S.camSnap=true; mouse.inside=false;
+}
 
 /* ============================================================
    THE TRAINING ARENA
@@ -8727,10 +9313,8 @@ function arenaScale(mod){ [AR.CELL,AR.UNIT]=ASIZE[mod]; AR.HALF=AR.N*AR.CELL/2; 
 AR.HALF = AR.N*AR.CELL/2; AR.TOT = AR.N + AR.RIM*2;
 const AMODS = {
   plane:{ name:'Plane mod', desc:'Your own aircraft with everything you have mounted. Ammo is free.', keys:'<b>Mouse</b> steer &nbsp; <b>W/S</b> throttle &nbsp; <b>A/D</b> roll &nbsp; <b>Shift</b> boost &nbsp; <b>Click/Space</b> guns &nbsp; <b>Right-click/Q</b> rockets' },
-  tank:{ name:'Tank mod', desc:'A battle tank. Big cannon on the left button, machine gun on the right.', keys:'<b>W/S</b> drive &nbsp; <b>A/D</b> turn &nbsp; <b>Mouse</b> aim &nbsp; <b>Shift</b> boost &nbsp; <b>Click/Space</b> cannon &nbsp; <b>Right-click/Q</b> machine gun', v:24, turn:1.25, hp:300, cam:[13,4.2], size:3.6, y:0,
-    main:{ dmg:90, rate:1300, speed:620, n:1, kind:'shell', tracer:'#ffd9a0', spread:0 }, alt:{ dmg:9, rate:95, speed:560, n:1, kind:'bullet', tracer:'#ffe79a', spread:0.006 } },
-  ship:{ name:'Ship mod', desc:'A fast gunboat. The arena floods, so your blocks become islands.', keys:'<b>W/S</b> engines &nbsp; <b>A/D</b> rudder &nbsp; <b>Mouse</b> aim &nbsp; <b>Shift</b> boost &nbsp; <b>Click/Space</b> deck guns &nbsp; <b>Right-click/Q</b> rockets', v:27, turn:0.62, hp:500, cam:[46,15], size:10, y:2,
-    main:{ dmg:34, rate:520, speed:640, n:2, kind:'shell', tracer:'#ffd9a0', spread:0.003 }, alt:{ dmg:70, rate:1700, speed:260, n:2, kind:'rocket', tracer:'#ffb070', spread:0.008 } },
+  tank:{ name:'Tank mod', desc:'Your own tank with everything you have mounted. Ammo is free.', keys:'<b>W/S</b> drive &nbsp; <b>A/D</b> turn &nbsp; <b>Mouse</b> aim &nbsp; <b>Shift</b> boost &nbsp; <b>Click/Space</b> guns &nbsp; <b>Right-click/Q</b> rockets' },
+  ship:{ name:'Ship mod', desc:'Your own ship. The arena floods, so your blocks become islands.', keys:'<b>W/S</b> engines &nbsp; <b>A/D</b> rudder &nbsp; <b>Mouse</b> aim &nbsp; <b>Shift</b> boost &nbsp; <b>Click/Space</b> guns &nbsp; <b>Right-click/Q</b> rockets' },
 };
 const DRILLS = {
   accuracy:{ name:'Accuracy', time:60, desc:'60 seconds. Knock down plates. The closer to the middle, the more points.' },
@@ -8805,50 +9389,7 @@ function buildArenaMesh(){
 function arenaFloor(x,z){ const T=AR.TOT, i=Math.floor(x/AR.CELL+T/2), j=Math.floor(z/AR.CELL+T/2); const h=(i<0||j<0||i>=T||j>=T||!arenaH)?0:arenaH[j*T+i]; return S&&S.arena&&S.arena.mod==='ship' ? Math.max(h,2) : h; }
 function cellPos(i,j){ return [(i-AR.N/2+0.5)*AR.CELL,(j-AR.N/2+0.5)*AR.CELL]; }
 
-/* ---------- the tank and the gunboat ---------- */
-let _camo=null;
-function camoTex(){ if(_camo) return _camo; const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), r=rng(515); x.fillStyle='#7c7a58'; x.fillRect(0,0,256,256);
-  for(const q of ['#4c5637','#3a3a2a','#a09a72']) for(let k=0;k<9;k++){ const a=r()*256,b=r()*256; x.fillStyle=q; for(const ox of [-256,0,256]) for(const oy of [-256,0,256]){ x.beginPath(); for(let i=0;i<9;i++){ const t=i/9*6.283, s=16+((k*7+i*13)%17)*1.7; x.lineTo(a+ox+Math.cos(t)*s*1.5,b+oy+Math.sin(t)*s); } x.fill(); } }
-  for(let i=0;i<1500;i++){ x.fillStyle=r()<0.5?'rgba(0,0,0,.09)':'rgba(255,255,255,.06)'; x.fillRect(r()*256,r()*256,2,2); } _camo=new THREE.CanvasTexture(c); _camo.wrapS=_camo.wrapT=THREE.RepeatWrapping; _camo.encoding=THREE.sRGBEncoding; _camo.repeat.set(0.22,0.22); return _camo; }
-const AMAT={}; function amat(k){ if(AMAT[k]) return AMAT[k]; const S_=(c,r,m,o)=>new THREE.MeshStandardMaterial(Object.assign({ color:new THREE.Color(c).convertSRGBToLinear(), roughness:r, metalness:m, envMapIntensity:0.55 },o||{}));
-  return AMAT[k] = k==='camo' ? new THREE.MeshStandardMaterial({ map:camoTex(), roughness:0.82, metalness:0.12, envMapIntensity:0.4 }) : k==='track' ? S_('#2b2a28',0.9,0.3) : k==='steel' ? S_('#4a4d50',0.45,0.8) : k==='hull' ? S_('#7f8d98',0.6,0.25) : k==='red' ? S_('#7a2a22',0.7,0.1) : k==='deck' ? S_('#4f585e',0.85,0.1) : k==='white' ? S_('#d9dee0',0.55,0.1) : k==='glass' ? S_('#0f1c26',0.1,0.7) : S_('#222426',0.7,0.4); }
-function bev(shapePts, depth, b){ const s=new THREE.Shape(); shapePts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1])); s.closePath(); return new THREE.ExtrudeGeometry(s,{ depth:depth-b*2, bevelEnabled:true, bevelSize:b, bevelThickness:b, bevelSegments:2, curveSegments:8 }).translate(0,0,-depth/2+b); }
-function tankModel(){
-  const g=new THREE.Group(), add=(geo,m,x,y,z,to)=>{ const q=new THREE.Mesh(geo,amat(m)); q.position.set(x||0,y||0,z||0); (to||g).add(q); return q; };
-  /* hull, seen from the side: a long sloping nose. x of the shape is forward */
-  add(bev([[3.5,1.15],[2.4,0.55],[-3.1,0.55],[-3.4,0.95],[-3.3,1.62],[1.6,1.62]],2.2,0.05).rotateY(Math.PI/2),'camo'); 
-  for(const s of [-1,1]){
-    const tr=new THREE.Shape(); tr.moveTo(-2.9,0.02); tr.lineTo(2.3,0.02); tr.quadraticCurveTo(3.0,0.1,3.45,0.72); tr.quadraticCurveTo(3.6,1.15,3.1,1.22); tr.lineTo(-3.1,1.2); tr.quadraticCurveTo(-3.6,1.1,-3.5,0.7); tr.quadraticCurveTo(-3.3,0.1,-2.9,0.02);
-    add(new THREE.ExtrudeGeometry(tr,{ depth:0.6,bevelEnabled:true,bevelSize:0.03,bevelThickness:0.03,bevelSegments:1 }).translate(0,0,-0.3).rotateY(Math.PI/2),'track',s*1.42);
-    for(let i=0;i<7;i++){ add(new THREE.CylinderGeometry(0.36,0.36,0.14,18).rotateZ(Math.PI/2),'camo',s*1.78,0.42,-2.35+i*0.8); add(new THREE.CylinderGeometry(0.12,0.12,0.2,10).rotateZ(Math.PI/2),'steel',s*1.8,0.42,-2.35+i*0.8); }
-    add(new THREE.CylinderGeometry(0.3,0.3,0.16,14).rotateZ(Math.PI/2),'steel',s*1.78,0.78,-3.02); add(new THREE.CylinderGeometry(0.33,0.33,0.16,14).rotateZ(Math.PI/2),'steel',s*1.78,0.74,3.0);
-    for(let i=0;i<5;i++) add(new THREE.BoxGeometry(0.05,0.62,1.22),'camo',s*1.84,1.12,-2.5+i*1.25); add(new THREE.BoxGeometry(0.75,0.07,6.7),'camo',s*1.46,1.43,0); add(new THREE.BoxGeometry(0.5,0.32,1.5),'camo',s*1.5,1.62,1.5); add(new THREE.CylinderGeometry(0.11,0.11,0.1,12).rotateX(Math.PI/2),'white',s*0.95,1.42,-2.55);
-  }
-  for(let i=0;i<8;i++) add(new THREE.BoxGeometry(1.7,0.04,0.1),'track',0,1.66,1.7+i*0.18);
-  const tu=new THREE.Group(); tu.position.set(0,1.64,-0.1); g.add(tu); const pts=[[-0.62,-1.75],[0.62,-1.75],[1.35,-0.6],[1.32,1.3],[0.9,1.95],[-0.9,1.95],[-1.32,1.3],[-1.35,-0.6]];
-  add(bev(pts,0.78,0.13).rotateX(Math.PI/2).translate(0,0.39,0),'camo',0,0,0,tu); add(new THREE.BoxGeometry(2.1,0.42,0.75),'camo',0,0.42,2.1,tu); add(new THREE.CylinderGeometry(0.42,0.46,0.22,18),'camo',0.55,0.88,0.25,tu); add(new THREE.CylinderGeometry(0.3,0.3,0.06,16),'steel',0.55,1.01,0.25,tu); add(new THREE.CylinderGeometry(0.32,0.32,0.08,16),'camo',-0.55,0.82,0.4,tu); add(new THREE.BoxGeometry(0.3,0.26,0.36),'camo',-0.6,0.9,-0.55,tu); add(new THREE.BoxGeometry(0.2,0.14,0.02),'glass',-0.6,0.92,-0.74,tu);
-  for(const s of [-1,1]) for(let i=0;i<3;i++) add(new THREE.CylinderGeometry(0.06,0.06,0.28,8).rotateX(-0.8),'steel',s*1.4,0.5,-0.2+i*0.18,tu); add(new THREE.CylinderGeometry(0.012,0.02,2.4,5),'steel',-1,1.9,1.7,tu);
-  const gu=new THREE.Group(); gu.position.set(0,0.4,-1.5); tu.add(gu); const br=(a,b,l,z,m)=>add(new THREE.CylinderGeometry(a,b,l,16).rotateX(Math.PI/2),m,0,0,z,gu); add(new THREE.BoxGeometry(0.72,0.52,0.6),'camo',0,0,-0.1,gu); br(0.105,0.13,4.6,-2.6,'camo'); br(0.17,0.17,0.75,-2.7,'camo'); br(0.14,0.14,0.3,-4.75,'steel');
-  const mg=new THREE.Group(); mg.position.set(0.55,1.2,0.1); tu.add(mg); add(new THREE.CylinderGeometry(0.03,0.03,1.1,8).rotateX(Math.PI/2),'steel',0,0,-0.6,mg); add(new THREE.BoxGeometry(0.12,0.16,0.5),'track',0,0,0.05,mg);
-  g.userData={ turrets:[tu], guns:[gu], muzzle:[[0,2.04,-6.5]], alt:[[0.55,2.84,-1.2]] }; return g;
-}
-function shipModel(){
-  const g=new THREE.Group(), add=(geo,m,x,y,z,to)=>{ const q=new THREE.Mesh(geo,amat(m)); q.position.set(x||0,y||0,z||0); (to||g).add(q); return q; };
-  /* hull lofted from cross-sections, bow at -z */
-  const Ln=38, M=26, beam=t=>3.7*Math.pow(Math.sin(Math.min(1,t*1.75+0.02)*Math.PI/2),0.72)*(t>0.85?1-(t-0.85)*0.9:1), sheer=t=>2.7+1.7*Math.pow(1-t,2.6);
-  const loft=(ys,mat)=>{ const Pp=[],I=[],K=ys.length; for(let i=0;i<=M;i++){ const t=i/M, z=-Ln/2+t*Ln, b=beam(t), top=sheer(t); ys.forEach(f=>{ const [y,k]=f(t,top); Pp.push(-b*k,y,z-(1-t)*(1-t)*(y)*0.55, b*k,y,z-(1-t)*(1-t)*y*0.55); }); } for(let i=0;i<M;i++) for(let j=0;j<K-1;j++){ const a=(i*K+j)*2,c=a+2,b=a+K*2,d=b+2; I.push(a,b,c,b,d,c); I.push(a+1,c+1,b+1,b+1,c+1,d+1); } const e=M*K*2; for(let j=0;j<K-1;j++) I.push(e+j*2,e+j*2+1,e+j*2+2,e+j*2+1,e+j*2+3,e+j*2+2); const q=new THREE.BufferGeometry(); q.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3)); q.setIndex(I); q.computeVertexNormals(); return add(q,mat); };
-  loft([()=>[-1.6,0.12],()=>[-1.2,0.55],()=>[0.15,0.80]],'red'); loft([()=>[0.15,0.80],()=>[0.4,0.82]],'dark'); loft([()=>[0.4,0.82],(t,h)=>[h*0.6,0.92],(t,h)=>[h,1]],'hull');
-  { const Pp=[],I=[]; for(let i=0;i<=M;i++){ const t=i/M,z=-Ln/2+t*Ln-(1-t)*(1-t)*sheer(t)*0.55,b=beam(t)*0.985,y=sheer(t)-0.12; Pp.push(-b,y,z,b,y,z); } for(let i=0;i<M;i++){ const a=i*2; I.push(a,a+2,a+1,a+1,a+2,a+3); } const q=new THREE.BufferGeometry(); q.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3)); q.setIndex(I); q.computeVertexNormals(); add(q,'deck'); }
-  const block=(w,h,d,x,y,z,m,sl)=>add(bev([[-d/2,0],[d/2,0],[d/2-(sl||0.2),h],[-d/2+(sl||0.2)*1.6,h]],w,0.08).rotateY(Math.PI/2),m,x,y,z);
-  block(5,2.3,11,0,2.6,1.5,'hull',0.3); block(4.2,2.1,5,0,4.9,-1.4,'hull',0.5); add(new THREE.BoxGeometry(4.0,0.75,0.1),'glass',0,6.2,-3.42); for(const s of [-1,1]) add(new THREE.BoxGeometry(0.08,0.65,2.6),'glass',s*2.13,6.2,-1.7); add(new THREE.BoxGeometry(4.8,0.12,5.2),'white',0,7.0,-1.2);
-  add(new THREE.CylinderGeometry(0.75,0.95,2.6,18).scale(0.8,1,1.35),'hull',0,6.1,4.2); add(new THREE.CylinderGeometry(0.77,0.77,0.45,18).scale(0.8,1,1.35),'dark',0,7.4,4.2);
-  const mast=(x,z,h)=>add(new THREE.CylinderGeometry(0.08,0.16,h,8),'hull',x,7+h/2,z); mast(0,0.4,5.2); mast(-0.6,1.1,3.4).rotation.set(0.2,0,-0.16); mast(0.6,1.1,3.4).rotation.set(0.2,0,0.16); add(new THREE.BoxGeometry(2.6,0.08,0.08),'hull',0,10.6,0.4); const rad=add(new THREE.BoxGeometry(2.3,0.45,0.16),'white',0,11.4,0.1); add(new THREE.SphereGeometry(0.55,16,12),'white',0,7.6,-2.3);
-  const line=[]; for(const s of [-1,1]) for(let i=1;i<M;i++){ const f=t=>[s*beam(t)*0.96,sheer(t),-Ln/2+t*Ln-(1-t)*(1-t)*sheer(t)*0.55], a=f(i/M),b=f((i+1)/M); line.push(a[0],a[1],a[2],a[0],a[1]+0.85,a[2], a[0],a[1]+0.85,a[2],b[0],b[1]+0.85,b[2], a[0],a[1]+0.45,a[2],b[0],b[1]+0.45,b[2]); } const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(line,3)); g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({ color:0xaeb8be })));
-  const T=[],G=[]; for(const [z,y] of [[-10.5,3.35],[11.5,2.65]]){ const t=new THREE.Group(); t.position.set(0,y,z); g.add(t); T.push(t); add(new THREE.CylinderGeometry(1.25,1.35,0.35,22),'hull',0,0.1,0,t); add(bev([[-1.3,0],[1.4,0],[1.1,1.25],[-0.5,1.35]],2.1,0.12).rotateY(-Math.PI/2),'hull',0,0.25,0,t); const u=new THREE.Group(); u.position.set(0,0.95,-0.9); t.add(u); G.push(u); for(const s of [-1,1]){ add(new THREE.CylinderGeometry(0.1,0.14,3.6,12).rotateX(Math.PI/2),'steel',s*0.45,0,-1.7,u); add(new THREE.CylinderGeometry(0.16,0.16,0.3,12).rotateX(Math.PI/2),'dark',s*0.45,0,-3.45,u); } }
-  for(const s of [-1,1]){ const p=add(new THREE.BoxGeometry(1.1,0.8,2.2),'hull',s*2.1,5.4,3.8); p.rotation.x=0.12; for(let i=0;i<4;i++) add(new THREE.CylinderGeometry(0.16,0.16,2.3,10).rotateX(Math.PI/2),'dark',s*2.1+(i%2-0.5)*0.5,5.25+(i>1?0.36:0),3.75); add(new THREE.CylinderGeometry(0.38,0.38,2.6,14).rotateX(Math.PI/2),'red',s*3.0,3.5,8.2); }
-  g.userData={ turrets:T, guns:G, radar:rad, muzzle:[[0,4.4,-14.5],[0,3.7,7.8]], alt:[[-2.1,5.8,2.4],[2.1,5.8,2.4]] }; return g;
-}
-function modModel(id){ return id==='tank' ? tankModel() : id==='ship' ? shipModel() : buildModel((planeDef()||PLANES[0]).id,2); }
+function modModel(id){ return buildVehicle(classRec(id).plane, 2); }
 
 /* ---------- cardboard ---------- */
 let _card=null;
@@ -8881,25 +9422,25 @@ function missileModel(){ const g=new THREE.Group(), t=new THREE.CanvasTexture(ca
 /* ---------- starting and finishing ---------- */
 function moveFX(to){ for(const m of [tracerMesh,puffMesh]) if(m) to.add(m); }
 function beginArena(){
-  const sv=arenaSave(), map=arenaMap(), mod=sv.mod, drill=sv.drill; saveProfile(); normalizeLoadout(); buildArenaMesh();
-  S=newSortie(); const pl=S.plane; if(mod!=='plane'){ dropFlier(pl); pl.mesh=modModel(mod); } else scene.remove(pl.mesh);
-  const A=S.arena={ mod, drill, count:3.2, t:0, score:0, targets:[], missile:null, hitN:0, big:0, plates:0, top:0, over:false, dodges:0, yaw:0, v:0, vy:0, cool:0, alt:0 };
+  const sv=arenaSave(), map=arenaMap(), mod=sv.mod, drill=sv.drill; saveProfile(); const was=S&&S.arena?S.arena.was:P.cls; setClass(mod); normalizeLoadout(); buildArenaMesh();
+  S=newSortie(); const pl=S.plane; scene.remove(pl.mesh); if(isG(pl)){ const k=Math.min(1,(mod==='tank'?9:40)/pl.L); if(k<1){ pl.k2=k; pl.mesh.scale.setScalar(k); pl.R*=k; pl.B*=k; } pl.R=Math.min(pl.R,mod==='tank'?4:11); }
+  const A=S.arena={ was, mod, drill, count:3.2, t:0, score:0, targets:[], missile:null, hitN:0, big:0, plates:0, top:0, over:false, dodges:0, yaw:0, v:0, vy:0, cool:0, alt:0 };
   S.bound=mod==='plane'?1750:AR.HALF+AR.CELL*1.8; S.home.set(0,0,0); arenaScene.add(pl.mesh); moveFX(arenaScene); AG.marks.visible=false; AG.water.visible=mod==='ship'; clearArenaProps(); camera.clearViewOffset();
   const items=map.items.slice(), need=(t,l)=>{ if(!items.some(o=>o.t===t||(t==='plate'&&o.t==='move'))) l.forEach(p=>items.push({ t,i:p[0],j:p[1] })); };
   if(drill!=='speed'&&drill!=='power') need('plate',[[9,9],[14,7],[19,9],[14,13]]); if(drill==='power'||drill==='free') need('stack',[[12,12],[16,12]]);
   for(const it of items) if((it.t==='plate'||it.t==='move')&&(drill==='accuracy'||drill==='free')||it.t==='stack'&&(drill==='power'||drill==='free')) A.targets.push(makeTarget(it,A));
   A.launch=map.items.filter(o=>o.t==='missile').map(o=>cellPos(o.i,o.j)); A.start=cellPos(map.start[0],map.start[1]);
-  arenaPlace(); if(mod==='plane') wantLook(false); else { pl.boostCap=pl.boostLeft=8; look.yaw=0; look.pitch=mod==='ship'?-0.16:-0.08; wantLook(true); }
+  arenaPlace(); if(mod==='plane') wantLook(false); else { look.yaw=0; S.camSnap=true; look.pitch=mod==='ship'?-0.16:-0.08; wantLook(true); }
   hud.classList.add('arena'); hud.classList.toggle('ground',mod!=='plane'); $('hud-keys').innerHTML=AMODS[mod].keys+' &nbsp; '+(drill==='free'?'<b>M</b> missile &nbsp; ':'')+'<b>P/Esc</b> pause';
   flyStart(DRILLS[drill].name+' \u00b7 '+AMODS[mod].name);
 }
 function arenaPlace(){
   const A=S.arena, pl=S.plane, [x,z]=A.start;
   if(A.mod==='plane'){ placePlayer(x,z+(A.t?0:250),0,110); pl.boostLeft=pl.boostCap; pl.hp=maxHP(); }
-  else { pl.pos.set(x,arenaFloor(x,z),z); A.yaw=0; A.v=0; pl.quat.set(0,0,0,1); }
+  else { pl.pos.set(x,arenaFloor(x,z),z); pl.yaw=pl.v=pl.w=0; A.yaw=0; A.v=0; pl.quat.set(0,0,0,1); pl.up.set(0,1,0); }
 }
 function clearArenaProps(){ if(!AG) return; while(AG.props.children.length) AG.props.remove(AG.props.children[0]); AG.debris=[]; }
-function leaveArena(){ if(!S||!S.arena) return; if(S.plane.mesh.parent) S.plane.mesh.parent.remove(S.plane.mesh); moveFX(scene); puffs=[]; clearArenaProps(); AG.water.visible=false; hud.classList.remove('arena','ground'); $('hud-keys').innerHTML=KEYS_FLY; wantLook(false); clearSortieMeshes(S); S=null; hud.classList.remove('on'); cv.style.cursor='default'; }
+function leaveArena(){ if(!S||!S.arena) return; if(S.plane.mesh.parent) S.plane.mesh.parent.remove(S.plane.mesh); moveFX(scene); puffs=[]; clearArenaProps(); AG.water.visible=false; hud.classList.remove('arena','ground'); $('hud-keys').innerHTML=KEYS_FLY; wantLook(false); clearSortieMeshes(S); const back=S.arena.was; S=null; if(back) setClass(back); saveProfile(); hud.classList.remove('on'); cv.style.cursor='default'; }
 function finishArena(why){
   const A=S.arena; if(A.over) return; A.over=true; const sv=arenaSave(), key=A.mod+'-'+A.drill, val=A.drill==='speed'?+A.t.toFixed(1):Math.round(A.score), was=sv.best[key]||0, rec=val>was; if(rec) sv.best[key]=val; saveProfile();
   const acc=S.shots?Math.round(Math.min(1,A.hitN/S.shots)*100):0, U=A.drill==='speed'?' s':'';
@@ -8915,41 +9456,13 @@ function pop3(t,c){ const e=$('pop3'); e.textContent=t; e.style.color=c||'#ffd04
 function updateArena(dt){
   const rdt=dt/1000, A=S.arena, pl=S.plane; S.time+=dt; LIFE.time.value+=rdt; if(A.count>0){ const b=Math.ceil(A.count-0.2); A.count-=rdt; const n=Math.ceil(A.count-0.2); if(A.count<=0.2&&!A.go){ A.go=true; A.count=0; pop3('GO!','#9fe0a0'); S.shots=0; A.hitN=0; } else if(n!==b||!A.said){ A.said=true; if(n>0) pop3(String(n)); } }
   if(A.go) A.t+=rdt;
-  if(A.mod==='plane'){ playerFly(rdt); if(!S.arena) return; stepCamera(rdt); } else driveArena(rdt);
+  if(A.mod==='plane'){ playerFly(rdt); if(!S.arena) return; stepCamera(rdt); } else playerDrive(rdt);
   if(A.go) A.top=Math.max(A.top,Math.abs(A.mod==='plane'?pl.speed:A.v));
   arenaTargets(rdt); arenaBullets(rdt); arenaMissile(rdt); if(!S||!S.arena||A.over) return; stepPuffs(rdt);
   for(const d of AG.debris){ d.t-=rdt; d.v.y-=9.8*rdt; d.m.position.addScaledVector(d.v,rdt); d.m.rotation.x+=d.r*rdt; d.m.rotation.y+=d.r*0.7*rdt; const f=arenaFloor(d.m.position.x,d.m.position.z)+0.1; if(d.m.position.y<f){ d.m.position.y=f; d.v.set(0,0,0); d.r=0; } if(d.t<=0) AG.props.remove(d.m); } AG.debris=AG.debris.filter(d=>d.t>0);
   if(S.warnT>0) S.warnT-=dt;
   const lim=DRILLS[A.drill].time; if(lim&&A.t>=lim){ finishArena(''); return; }
   AG.sky.position.copy(camera.position); updateHUD(); if(A.mod==='plane') hud3D(rdt); arenaHUD();
-}
-const _ar=new THREE.Raycaster();
-function driveArena(dt){
-  const A=S.arena, pl=S.plane, D=AMODS[A.mod], ship=A.mod==='ship', U=pl.mesh.userData; lookEdge(dt);
-  const f=clamp((keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-TP.my,-1,1), s=clamp((keys['a']||keys['arrowleft']?1:0)-(keys['d']||keys['arrowright']?1:0)-TP.mx,-1,1), bo=!!keys['shift']&&f>0&&pl.boostLeft>0;
-  if(bo) pl.boostLeft=Math.max(0,pl.boostLeft-dt); else pl.boostLeft=Math.min(pl.boostCap,pl.boostLeft+pl.boostCap/12*dt); pl.boosting=bo;
-  const want=f*(f<0?0.45:1)*D.v*(bo?1.6:1); A.v+=(want-A.v)*Math.min(1,(ship?0.6:1.5)*dt); const grip=ship?clamp(Math.abs(A.v)/10,0.08,1):1; A.w=(A.w||0)+(s*D.turn*grip*(f<0&&!ship?-1:1)-(A.w||0))*Math.min(1,(ship?1.4:6)*dt); A.yaw+=A.w*dt;
-  /* blocks stop you, but you slide along them */
-  const dx=-Math.sin(A.yaw)*A.v*dt, dz=-Math.cos(A.yaw)*A.v*dt, R=D.size, base=pl.pos.y, free=(x,z)=>{ if(Math.abs(x)>S.bound||Math.abs(z)>S.bound) return false; const c=Math.cos(A.yaw),q=Math.sin(A.yaw); for(const [a,b] of [[-0.4,-1],[0.4,-1],[-0.4,1],[0.4,1],[-0.4,0],[0.4,0]]) if(arenaFloor(x+(a*c+b*q)*R,z+(-a*q+b*c)*R)>base+1) return false; return true; };
-  if(free(pl.pos.x+dx,pl.pos.z)) pl.pos.x+=dx; else A.v*=1-2*dt; if(free(pl.pos.x,pl.pos.z+dz)) pl.pos.z+=dz; else A.v*=1-2*dt; if(!free(pl.pos.x,pl.pos.z)) A.yaw-=A.w*dt*1.0;
-  const t=LIFE.time.value; pl.pos.y=ship?2:arenaFloor(pl.pos.x,pl.pos.z); pl.speed=Math.abs(A.v);
-  pl.quat.setFromEuler(new THREE.Euler(ship?Math.sin(t*0.9)*0.012+A.v*0.0013:(A.v-want)*0.0025,A.yaw,ship?Math.sin(t*0.7)*0.02-A.w*0.12:0,'YXZ')); pl.mesh.position.copy(pl.pos); if(ship) pl.mesh.position.y+=Math.sin(t*1.1)*0.15-0.4; pl.mesh.quaternion.copy(pl.quat); if(U.radar) U.radar.rotation.y=t*2;
-  if(Math.abs(A.v)>5&&Math.random()<dt*22){ const b=R*(ship?1.8:0.9); _v.set(pl.pos.x+Math.sin(A.yaw)*b+(Math.random()-0.5)*3,pl.pos.y+(ship?0.3:0.4),pl.pos.z+Math.cos(A.yaw)*b+(Math.random()-0.5)*3); puff(_v,ship?0xdfe8ee:0x4a4b4e,ship?3.2:1.3,ship?1.8:0.9,2.2,!ship); }
-  /* camera behind, aim through the middle of the screen */
-  look.pitch=clamp(look.pitch,-0.9,0.55); const cp=Math.cos(look.pitch), d=new THREE.Vector3(-Math.sin(look.yaw)*cp,Math.sin(look.pitch),-Math.cos(look.yaw)*cp), [cd,ch]=D.cam;
-  _v2.copy(pl.pos).addScaledVector(d,-cd); _v2.y+=ch; let q=1; for(let i=1;i<=8;i++){ const a=i/8; _cv.lerpVectors(pl.pos,_v2,a); _cv.y=Math.max(_cv.y,pl.pos.y+2); if(arenaFloor(_cv.x,_cv.z)>_cv.y-0.5){ q=Math.max(0.2,(i-1)/8); break; } } if(q<1){ _v2.lerpVectors(pl.pos,_v2,q); _v2.y+=ch*(1-q)*0.8; } _v2.y=Math.max(_v2.y,arenaFloor(_v2.x,_v2.z)+1.2);
-  camera.position.lerp(_v2,Math.min(1,14*dt)); camera.up.set(0,1,0); camera.lookAt(camera.position.x+d.x*50,camera.position.y+d.y*50,camera.position.z+d.z*50); const fv=66+(bo?7:0); if(Math.abs(camera.fov-fv)>0.1){ camera.fov+=(fv-camera.fov)*Math.min(1,5*dt); camera.updateProjectionMatrix(); }
-  /* what the crosshair is on */
-  let far=900; for(let a=cd+4;a<900;a+=6) if(camera.position.y+d.y*a<arenaFloor(camera.position.x+d.x*a,camera.position.z+d.z*a)){ far=a; break; } for(const g of A.targets){ if(!g.alive) continue; const nx=Math.sin(g.yaw||0),nz=Math.cos(g.yaw||0),dn=d.x*nx+d.z*nz; if(Math.abs(dn)<0.05) continue; const a=((g.x-camera.position.x)*nx+(g.z-camera.position.z)*nz)/dn; if(a>cd&&a<far&&Math.hypot(camera.position.x+d.x*a-g.x,camera.position.y+d.y*a-g.y,camera.position.z+d.z*a-g.z)<g.s*0.72) far=a; }
-  const aim=A.aim=(A.aim||new THREE.Vector3()).copy(camera.position).addScaledVector(d,far);
-  U.turrets.forEach((tu,i)=>{ const o=tu.getWorldPosition(new THREE.Vector3()), wy=Math.atan2(-(aim.x-o.x),-(aim.z-o.z))-A.yaw; let e=((wy-tu.rotation.y+Math.PI)%TAUW+TAUW)%TAUW-Math.PI; tu.rotation.y+=clamp(e,-3.4*dt,3.4*dt); const gu=U.guns[i]; gu.rotation.x+=(clamp(Math.atan2(aim.y-o.y,Math.hypot(aim.x-o.x,aim.z-o.z)),-0.14,0.7)-gu.rotation.x)*Math.min(1,9*dt); if(gu.userData.kick){ gu.userData.kick*=Math.exp(-7*dt); if(gu.userData.z===undefined) gu.userData.z=gu.position.z; gu.position.z=gu.userData.z+gu.userData.kick; } });
-  A.cool-=dt*1000; A.alt-=dt*1000; const touch=mouse.touch&&TP.fire; if((mouse.down&&!mouse.touch||keys[' ']||touch)&&A.cool<=0&&A.go){ A.cool=D.main.rate; shootArena(D.main,U,false,aim); } if((mouse.rdown||keys['q'])&&A.alt<=0&&A.go){ A.alt=D.alt.rate; shootArena(D.alt,U,true,aim); }
-}
-function shootArena(w,U,alt,aim){
-  const pl=S.plane; const from=[]; if(alt) for(const m of U.alt) from.push(new THREE.Vector3(...m).applyQuaternion(pl.quat).add(pl.mesh.position)); else U.guns.forEach(g=>{ const l=S.arena.mod==='tank'?-5.1:-3.7; from.push(g.localToWorld(new THREE.Vector3(0,0,l))); g.userData.kick=S.arena.mod==='tank'?0.75:0.5; });
-  for(const p of from){ if(!alt&&S.arena.mod==='ship'){ /* a gun that would shoot through the ship stays quiet */ const l=pl.mesh.worldToLocal(aim.clone()); const i=from.indexOf(p); if(i===0&&l.z>Math.abs(l.x)*2.2||i===1&&l.z<-Math.abs(l.x)*2.2) continue; }
-    for(let k=0;k<(alt?1:w.n);k++){ const o=p.clone(); if(!alt&&w.n>1) o.add(new THREE.Vector3(k?0.45:-0.45,0,0).applyQuaternion(pl.quat)); const dir=aim.clone().sub(o).normalize(); dir.x+=(Math.random()-0.5)*w.spread*2; dir.y+=(Math.random()-0.5)*w.spread*2; dir.z+=(Math.random()-0.5)*w.spread*2; S.bullets.push({ pos:o,dir:dir.normalize(),speed:w.speed,life:2.4,dmg:w.dmg,kind:w.kind,tracer:w.tracer,splash:0,size:w.kind==='shell'?0.5:0.3,trail:0 }); S.shots++; }
-    puff(p,0xffd27a,w.kind==='bullet'?0.8:3,0.09,1.8); if(w.kind==='shell') for(let i=0;i<4;i++) puff(p,0x9a9a96,2+Math.random()*2,0.8,2.6,true); }
 }
 /* plates turn to face you, slide, fall and pop back up */
 function arenaTargets(dt){
@@ -8985,10 +9498,10 @@ function launchMissile(){
 }
 function arenaMissile(dt){
   const A=S.arena, pl=S.plane; if(!A.go) return; if(A.drill==='speed'&&!A.missile){ A.wait=(A.wait===undefined?0.4:A.wait)-dt; if(A.wait<=0) launchMissile(); return; } const m=A.missile; if(!m) return;
-  const vm=A.mod==='plane'?pl.def.vMax:AMODS[A.mod].v, sp=vm*(0.62+0.011*A.t), low=A.mod!=='plane'; m.speed=sp; m.safe-=dt;
+  const vm=pl.def.vMax, sp=vm*(0.62+0.011*A.t), low=A.mod!=='plane'; m.speed=sp; m.safe-=dt;
   _toT.copy(pl.pos); if(low) _toT.y+=1.6; _toT.sub(m.pos); const d=_toT.length(); _toT.normalize(); const ang=m.dir.angleTo(_toT), rate=(low?1.15:0.8)*dt; if(ang>0.001) m.dir.lerp(_toT,Math.min(1,rate/ang)).normalize();
   m.pos.addScaledVector(m.dir,sp*dt); if(low) m.pos.y=Math.max(m.pos.y,arenaFloor(pl.pos.x,pl.pos.z)+1.4); AG.missile.position.copy(m.pos); AG.missile.quaternion.setFromUnitVectors(_bz.clone().negate(),m.dir); m.tr-=dt; if(m.tr<=0){ m.tr=0.05; puff(m.pos,0xd8d2c4,low?1.6:3,1.4,2.6,true); }
-  if(d<(A.mod==='plane'?9:AMODS[A.mod].size)+sp*dt){ cardDebris(m.pos,8,16); AG.props.remove(AG.missile); A.missile=null; if(A.drill==='speed') finishArena('The cardboard missile got you after '+A.t.toFixed(1)+' seconds.'); else pop3('CAUGHT!','#ff7a5a'); return; }
+  if(d<(A.mod==='plane'?9:Math.min(10,pl.R))+sp*dt){ cardDebris(m.pos,8,16); AG.props.remove(AG.missile); A.missile=null; if(A.drill==='speed') finishArena('The cardboard missile got you after '+A.t.toFixed(1)+' seconds.'); else pop3('CAUGHT!','#ff7a5a'); return; }
   if(m.safe<0&&arenaFloor(m.pos.x,m.pos.z)>m.pos.y){ cardDebris(m.pos,8,14); AG.props.remove(AG.missile); A.missile=null; A.wait=1.6; A.dodges++; pop3('DODGED!','#9fe0a0'); }
 }
 function arenaCrash(){ const A=S.arena; boom3(S.plane.pos,0.8); if(A.drill==='speed'&&A.go){ finishArena('You hit a block after '+A.t.toFixed(1)+' seconds.'); $('arTitle').textContent='Crashed!'; return; } pop3('BUMP! BACK YOU GO','#ff7a5a'); arenaPlace(); }
@@ -9016,7 +9529,7 @@ function openArena(from){
 function closeArena(){ saveProfile(); camera.clearViewOffset(); if(aFrom==='hangar') goHangar(); else { mode='title'; show('titleScreen'); } }
 function renderArenaUI(){
   const a=arenaSave();
-  $('arMods').innerHTML=''; for(const id of ['plane','ship','tank']){ const b=document.createElement('button'); b.className='modcard'+(a.mod===id?' on':''); b.setAttribute('aria-pressed',a.mod===id); b.appendChild(thumbFor('mod',{ id:id==='plane'?'plane-'+P.plane:id, mod:id })); const t=document.createElement('span'); t.innerHTML='<b>'+AMODS[id].name+'</b><i>'+(a.mod===id?'On':'Free')+'</i>'; b.appendChild(t); b.onclick=()=>{ a.mod=id; saveProfile(); buildArenaMesh(); renderArenaUI(); }; $('arMods').appendChild(b); }
+  $('arMods').innerHTML=''; for(const id of ['plane','ship','tank']){ const b=document.createElement('button'); b.className='modcard'+(a.mod===id?' on':''); b.setAttribute('aria-pressed',a.mod===id); b.appendChild(thumbFor('mod',{ id:id+'-'+classRec(id).plane, mod:id })); const t=document.createElement('span'); t.innerHTML='<b>'+AMODS[id].name+'</b><i>'+(a.mod===id?'On':'Free')+'</i>'; b.appendChild(t); b.onclick=()=>{ a.mod=id; saveProfile(); buildArenaMesh(); renderArenaUI(); }; $('arMods').appendChild(b); }
   $('arModDesc').textContent=AMODS[a.mod].desc;
   $('arDrills').innerHTML=''; for(const id in DRILLS){ const b=document.createElement('button'), best=a.best[a.mod+'-'+id]; b.className='btn btn-sm'+(a.drill===id?' btn-go':''); b.textContent=DRILLS[id].name; b.onclick=()=>{ a.drill=id; saveProfile(); renderArenaUI(); }; $('arDrills').appendChild(b); if(a.drill===id) $('arDrillDesc').textContent=DRILLS[id].desc+(best?' Your best: '+best+(id==='speed'?' s.':'.'):''); }
   $('arTools').innerHTML=''; for(const [id,n] of ATOOLS){ const b=document.createElement('button'); b.className='btn btn-sm'+(aTool===id?' on':''); if(AICON[id]) b.innerHTML='<i class="dot" style="background:'+AICON[id][0]+'"></i>'; b.append(n); b.onclick=()=>{ aTool=id; renderArenaUI(); }; $('arTools').appendChild(b); }
