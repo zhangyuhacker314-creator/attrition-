@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* phone or laptop? My Games tells the game; on its own, the game works it out */
+if(typeof window.ARCADE_MOBILE!=='boolean') window.ARCADE_MOBILE=(function(){ try{ var u=navigator.userAgent||''; return /Android|iPhone|iPad|iPod|Mobile/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||matchMedia('(hover: none) and (pointer: coarse)').matches; }catch(e){ return false; } })();
+if(window.ARCADE_MOBILE) document.documentElement.classList.add('phone');</script>
+
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 <title>ATTRITION — Air Combat</title>
@@ -512,6 +516,34 @@ table.board tr.you td.nm::after{
 @media (max-width:700px){.pfmodes,.pfteams{grid-template-columns:1fr}#pfScore{font-size:.95rem;padding:4px 8px}#pfScore u{width:54px}#tvClip{font-size:1.15rem}#tvTitle{display:none}}
 @media (prefers-reduced-motion:reduce){#tvClip.go{animation:none}}
 .hud-bl{max-width:calc(100% - 260px)}
+/* ---------- phone version ---------- */
+#pad{display:none}
+.phone,.phone body{overscroll-behavior:none}.phone *{-webkit-tap-highlight-color:transparent;touch-action:manipulation}.phone canvas#cv,.phone #cv{touch-action:none}
+.phone #hud *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.phone #pad{display:block;position:absolute;inset:0;pointer-events:none}.phone #pad:not([class]),.phone #pad[class=""]{display:none}
+#pad .pz{position:absolute;left:0;bottom:0;width:42%;height:66%;pointer-events:auto;touch-action:none}
+#pad .pb{position:absolute;left:84px;top:calc(100% - 84px);width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid rgba(232,227,216,.38);background:rgba(14,18,21,.28)}
+#pad .pb i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(232,227,216,.62)}
+#pad button{position:absolute;display:none;width:66px;height:66px;padding:0;border-radius:50%;border:2px solid rgba(232,227,216,.45);background:rgba(14,18,21,.55);color:var(--paper);font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.02em;pointer-events:auto;touch-action:none}
+#pad button.held{background:var(--amber);color:#14100a}
+#pad.plane [data-n=fire],#pad.plane [data-n=ord],#pad.plane [data-n=boost],#pad.plane [data-n=lock],#pad.plane [data-n=up],#pad.plane [data-n=down],#pad.plane [data-n=cam],
+#pad.ground [data-n=fire],#pad.ground [data-n=ord],#pad.ground [data-n=boost],#pad.ground [data-n=lock],#pad.walk [data-n=jump],#pad.walk [data-n=cam],#pad.air [data-n=drop],#pad.free [data-n=msl],#pad [data-n=pause]{display:block}
+#pad [data-n=fire],#pad [data-n=jump]{right:14px;bottom:14px;width:92px;height:92px;font-size:19px;border-color:var(--amber)}
+#pad [data-n=ord],#pad [data-n=drop]{right:116px;bottom:12px}#pad [data-n=boost]{right:108px;bottom:88px}#pad [data-n=lock]{right:26px;bottom:116px}
+#pad [data-n=up]{right:190px;bottom:82px}#pad [data-n=down]{right:190px;bottom:10px}#pad [data-n=up],#pad [data-n=down]{border-radius:14px;width:58px;height:62px}
+#pad [data-n=pause],#pad [data-n=cam],#pad [data-n=msl]{top:8px;width:58px;height:40px;border-radius:9px;font-size:13px}#pad [data-n=pause]{right:8px}#pad [data-n=cam]{right:72px}#pad [data-n=msl]{right:136px}
+.phone .hud-bl,.phone #focusBar,.phone .hud-tl .bar-wrap:nth-of-type(4),.phone .flight3 .agl,.phone #scope3 .t{display:none}
+.phone .hud-tl{top:8px;left:10px;width:120px}.phone .bar-wrap{margin-bottom:5px}.phone .flight3{margin-top:2px}
+.phone .hud-tr{top:54px;right:10px}.phone .hud-tr .money{font-size:1.05rem}.phone .hud-tr .wave,.phone .hud-tr .left{margin-top:1px;letter-spacing:.08em}
+.phone .hud-br{bottom:auto;top:104px;right:10px;width:112px}.phone .ammo-row{margin-bottom:4px}.phone .ammo-lbl{letter-spacing:.04em}
+.phone #tipBox3{bottom:auto;top:64px;font-size:.95rem;padding:8px 12px;max-width:min(420px,48vw)}
+.phone #prompt3{bottom:12px;z-index:3}.phone #prompt3 kbd{padding:8px 16px;font-size:1.05rem}
+.phone #toast{top:auto;bottom:34%;font-size:.7rem;letter-spacing:.06em;text-align:center;width:min(60vw,420px)}
+.phone #objBanner{top:6px;font-size:.88rem;padding:3px 10px}.phone #objSub{top:36px;letter-spacing:.04em;white-space:nowrap}
+.phone .screen .btn{min-height:44px}
+@media (orientation:portrait){.phone #tipBox3{top:210px;max-width:92vw;width:92vw;box-sizing:border-box}.phone #toast{top:auto;bottom:34%;top:180px;width:90vw}.phone #objBanner{top:150px}.phone #objSub{top:180px}.phone #prompt3{bottom:178px;white-space:normal}.phone #objBanner{white-space:nowrap}}
+.phone #prompt3 kbd[data-act]{font-size:0;background:var(--amber);color:#14100a;border-color:var(--amber)}.phone #prompt3 kbd[data-act]::after{content:'Tap';font-size:1.05rem}.phone #prompt3 kbd[data-act=space]::after{content:'Jump'}
+
 .clsbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
 .clsbtn{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 4px;border:1px solid var(--line);background:#1b2024;color:var(--paper);cursor:pointer;text-align:left;font:inherit;min-width:0}
 .clsbtn .thumb{flex:0 0 auto;border:0;width:78px;height:55px}.clsbtn span{min-width:0;display:grid;line-height:1.25}
@@ -652,7 +684,7 @@ table.board tr.you td.nm::after{
       New here? The <b>Learn</b> button is a free beginner lesson for whichever you picked — no enemies, no fuel or ammo used.
     </div>
     <div class="userbadge" style="justify-content:center;margin-top:22px">
-      Pilot <b id="titleUser">—</b> · <a id="btnTitleLogout">Log Out</a> · <span class="mono" style="opacity:.45">build 6</span>
+      Pilot <b id="titleUser">—</b> · <a id="btnTitleLogout">Log Out</a> · <span class="mono" style="opacity:.45">build 7</span>
     </div>
   </div>
 </div>
@@ -1518,13 +1550,14 @@ addEventListener('mouseup', ()=>{ mouse.down=false; });
 cv.addEventListener('contextmenu', e=>e.preventDefault());
 
 /* touch: drag to steer, hold to fire */
+const PHONE = !!window.ARCADE_MOBILE;
 cv.addEventListener('touchstart', e=>{
-  e.preventDefault(); mouse.down=true;
+  e.preventDefault(); if(PHONE) return; mouse.down=true;
   const r=cv.getBoundingClientRect(), t=e.touches[0];
   mouse.x=t.clientX-r.left; mouse.y=t.clientY-r.top;
 },{passive:false});
 cv.addEventListener('touchmove', e=>{
-  e.preventDefault();
+  e.preventDefault(); if(PHONE) return;
   const r=cv.getBoundingClientRect(), t=e.touches[0];
   mouse.x=t.clientX-r.left; mouse.y=t.clientY-r.top;
 },{passive:false});
@@ -7454,7 +7487,7 @@ const QUALITY = [
   { name:'High',   dpr:1.5,  lod:1.0,  treeR:1900, treeNear:190, clouds:40 },
   { name:'Ultra',  dpr:2.0,  lod:1.35, treeR:2800, treeNear:300, clouds:56 },
 ];
-let qLevel = 2;
+let qLevel = window.ARCADE_MOBILE ? 0 : 2;   // phones start on Low, and can turn it up
 try{ const q = +localStorage.getItem('attrition_quality'); if(q>=0 && q<=3 && localStorage.getItem('attrition_quality')!==null) qLevel = q; }catch(e){}
 
 let scene=null, camera=null, renderer=null, world3dReady=false;
@@ -8813,7 +8846,7 @@ function spawnBalloons(n){
 }
 function learnStartStep(){
   const step = LEARN_STEPS[S.step]; if(!step) return;
-  S.tip = (isG(S.plane) ? LEARN_TIPS_G[P.cls] : LEARN_TIPS_3D)[S.step] || step.tip;
+  S.tip = PHONE ? PHONE_TIPS[isG(S.plane)?P.cls:'plane'][S.step] || step.tip : (isG(S.plane) ? LEARN_TIPS_G[P.cls] : LEARN_TIPS_3D)[S.step] || step.tip;
   S.gate = null; S.balloons = S.balloons || [];
   if(step.kind==='gate'){ const seq = [0, 0.5, -1.2, 1.5]; S.gate = placeGate(seq[Math.min(S.gateIdx, seq.length-1)], 950 + Math.random()*200); S.gateIdx++; }
   else if(step.kind==='targets') S.balloons = spawnBalloons(6);
@@ -9030,6 +9063,7 @@ function frame(now){
   if(dt < 0) dt = 0;
   if(toastT>0){ toastT-=dt; if(toastT<=0) $('toast').classList.remove('on'); }
   if(!world3dReady) return;
+  phoneTick();
   if((mode==='flying' || (mode==='paused' && S && S.pvp)) && S){
     update(dt);
     if(S) recTick(dt);
@@ -9248,7 +9282,7 @@ const TP = { mx:0, my:0, L:null, R:null };
 function touchPads(e){
   if(!look.want || mode!=='flying') return;
   for(const t of e.changedTouches){
-    if(e.type==='touchstart'){ if(t.clientX < W*0.45 && !TP.L) TP.L = { id:t.identifier, x:t.clientX, y:t.clientY }; else if(!TP.R) TP.R = { id:t.identifier, x:t.clientX, y:t.clientY }; }
+    if(e.type==='touchstart'){ if(!PHONE && t.clientX < W*0.45 && !TP.L) TP.L = { id:t.identifier, x:t.clientX, y:t.clientY }; else if(!TP.R) TP.R = { id:t.identifier, x:t.clientX, y:t.clientY }; }
     else if(e.type==='touchmove'){
       if(TP.L && TP.L.id===t.identifier){ TP.mx = clamp((t.clientX-TP.L.x)/55,-1,1); TP.my = clamp((t.clientY-TP.L.y)/55,-1,1); }
       if(TP.R && TP.R.id===t.identifier){ look.yaw -= (t.clientX-TP.R.x)*0.006; look.pitch = clamp(look.pitch-(t.clientY-TP.R.y)*0.005,-1.45,1.35); TP.R.x=t.clientX; TP.R.y=t.clientY; }
@@ -9450,11 +9484,11 @@ function updateWalk(dt){
   if(!w.ground){
     const down=w.pos.y-gy;
     if(w.chute){ w.vy+=(-(keys['shift']?20:9)-w.vy)*Math.min(1,3*rdt); w.chuteT+=rdt; }
-    else { w.vy=Math.max(w.dive?-52:-60,w.vy-12.5*rdt); if((w.dive&&(jump&&w.t>0.4||down<105&&w.vy<-9))||(!w.dive&&w.vy<-17&&down>12)){ w.chute=true; w.chuteT=0; toast('Parachute open. WASD steers, SHIFT drops faster'); } }
+    else { w.vy=Math.max(w.dive?-52:-60,w.vy-12.5*rdt); if((w.dive&&(jump&&w.t>0.4||down<105&&w.vy<-9))||(!w.dive&&w.vy<-17&&down>12)){ w.chute=true; w.chuteT=0; toast('Parachute open. '+(PHONE?'The stick steers, DROP falls faster':'WASD steers, SHIFT drops faster')); } }
     const ny=w.pos.y+w.vy*rdt, head=w.pos.y+WALK.h;
     if(w.vy>0) for(const o of list) if(o.k==='box'&&o.y0>=head-0.12&&o.y0<ny+WALK.h&&w.pos.x>o.x0-0.2&&w.pos.x<o.x1+0.2&&w.pos.z>o.z0-0.2&&w.pos.z<o.z1+0.2){ w.vy=0; break; }
     w.pos.y+=w.vy*rdt; gy=standY(w.pos.x,w.pos.z,Math.max(w.pos.y,w.pos.y-w.vy*rdt-WALK.step+0.02),list,w.info);
-    if(w.vy<=0&&w.pos.y<=gy){ w.pos.y=gy; w.ground=true; if(w.dive||w.chute) toast(w.info.swim?'Splash! Swim with WASD':'Landed! Walk with WASD, run with SHIFT'); w.vy=0; w.dive=w.chute=false; }
+    if(w.vy<=0&&w.pos.y<=gy){ w.pos.y=gy; w.ground=true; if(w.dive||w.chute) toast(w.info.swim?(PHONE?'Splash! Swim with the stick':'Splash! Swim with WASD'):PHONE?'Landed! Push the stick all the way to run':'Landed! Walk with WASD, run with SHIFT'); w.vy=0; w.dive=w.chute=false; }
   }
   const hd=Math.hypot(w.pos.x,w.pos.z); if(hd>S.bound){ w.pos.x*=S.bound/hd; w.pos.z*=S.bound/hd; }
   if(isG(pl)){ pl.v*=1-Math.min(1,2*rdt); poseUnit(pl,rdt); pl.fuel=Math.min(maxFuel(),pl.fuel+2.5*rdt); pl.boostLeft=pl.boostCap; } else orbitPlane(rdt); stepWrecks(rdt); for(const e of S.enemies) if(!e.dead) enemyThink(e,rdt); S.enemies=S.enemies.filter(e=>!e.dead); stepBullets(rdt); collectPickups(rdt); stepPuffs(rdt); updateDiscovery(dt);
@@ -9980,7 +10014,7 @@ function arenaHUD(){
   for(const g of A.targets) if(g.alive){ _v.set(g.x,g.y+g.s*0.62,g.z); const d=Math.round(_v.distanceTo(pl.pos)); put(_v,(g.pow?'STACK ':g.mov?'MOVING ':'PLATE ')+d+'m',g.pow?'flag':'land'); }
   const m=A.missile; if(m){ _v.copy(m.pos); put(_v,'MISSILE '+Math.round(m.pos.distanceTo(pl.pos))+'m','foe'); }
   for(let i=0;i<tagPool.length;i++) tagPool[i].style.display=i<n?'block':'none';
-  if(A.mod!=='plane'){ const R=$('retic3'); R.style.left=W/2+'px'; R.style.top=H/2+'px'; $('fSpd').textContent=Math.round(pl.speed*1.94); $('boostBar').firstElementChild.style.width=(pl.boostLeft/pl.boostCap*100)+'%'; $('boostTxt').textContent=pl.boostLeft.toFixed(1)+'s'; $('lead3').classList.remove('on'); $('scope3').classList.remove('on'); $('lockHint3').classList.remove('on'); $('lock3').classList.remove('on'); $('tipBox3').style.display='none'; setPrompt(mouse.touch?'<kbd data-act="fire">FIRE</kbd>':''); }
+  if(A.mod!=='plane'){ const R=$('retic3'); R.style.left=W/2+'px'; R.style.top=H/2+'px'; $('fSpd').textContent=Math.round(pl.speed*1.94); $('boostBar').firstElementChild.style.width=(pl.boostLeft/pl.boostCap*100)+'%'; $('boostTxt').textContent=pl.boostLeft.toFixed(1)+'s'; $('lead3').classList.remove('on'); $('scope3').classList.remove('on'); $('lockHint3').classList.remove('on'); $('lock3').classList.remove('on'); $('tipBox3').style.display='none'; setPrompt(mouse.touch&&!PHONE?'<kbd data-act="fire">FIRE</kbd>':''); }
   const b=$('objBanner'); b.style.display='block'; b.textContent=DRILLS[A.drill].name.toUpperCase()+(lim?'   '+Math.max(0,Math.ceil(lim-A.t))+'s':A.drill==='speed'?'   '+A.t.toFixed(1)+'s':'');
   const best=arenaSave().best[A.mod+'-'+A.drill]; $('objSub').textContent=(A.drill==='accuracy'?'POINTS '+A.score+'   \u00b7   HITS '+(S.shots?Math.round(Math.min(1,A.hitN/S.shots)*100):0)+'%':A.drill==='power'?'DAMAGE '+Math.round(A.score).toLocaleString()+'   \u00b7   BIGGEST '+Math.round(A.big):A.drill==='speed'?'MISSILE '+Math.round((A.missile?A.missile.speed:0)*1.94)+' kt   \u00b7   YOU '+Math.round(pl.speed*1.94)+' kt':'POINTS '+A.score)+(best?'   \u00b7   BEST '+best:'');
   /* an arrow to the missile when it is behind you */
@@ -10447,6 +10481,64 @@ $('pfGo').onclick=()=>{ const R=PF.room; if(!R) return; if(R.host===PF.id) pfSen
 $('btnPFAgain').onclick=()=>{ mode='title'; show('pfScreen'); pfRender(); }; $('btnPFQuit').onclick=()=>{ pfLeave(); mode='title'; show('titleScreen'); };
 $('pfSays').innerHTML=PF_SAY.map((t,i)=>'<button class="btn btn-sm" data-say="'+i+'">'+t+'</button>').join('');
 $('pfSays').onclick=$('pfCalls').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.say!==undefined) pfSay(+b.dataset.say); else if(b.dataset.call) pfCall(b.dataset.call); };
+
+/* ============================================================
+   PHONE VERSION
+   A thumb stick and buttons. The buttons press the same keys a
+   keyboard would, so every mode works the same on both.
+   ============================================================ */
+const PHONE_TIPS = {
+  plane:['Welcome, rookie. Your LEFT THUMB flies the plane: push up to climb, down to dive, left and right to turn. Fly through the glowing RING ahead.',
+    'Nicely done. Hold FASTER to speed up and SLOWER to ease off. Catch the next ring.',
+    'Tighter one now. Hold SLOWER first, then turn hard. Slow planes turn tighter, but too slow and the wing stalls.',
+    'Last ring. Hold BOOST when you need to catch up. It runs out and refills by itself.',
+    'Gunnery time. Hold FIRE to shoot. Aim a little AHEAD of moving targets. Pop every balloon, ammo is free in here. When time slows down, tap LOCK and your rounds will home in.',
+    'That\u2019s the basics. On real sorties fuel and ammo run out, so grab supply crates in Discovery Flight. Keep practising here, or tap PAUSE and End Lesson when you\u2019re ready.'],
+  tank:['Welcome to your tank. Your LEFT THUMB drives: push up to go, left and right to turn. Drive through the glowing RING ahead.',
+    'Good. Drag on the RIGHT side of the screen to look around and point the gun. Catch the next ring.',
+    'Pull the stick down to slow down and reverse. Steep hills slow you too. On to the next ring.',
+    'Last ring. Hold BOOST for a burst of speed. Trees will not stop you, but walls and water will.',
+    'Gunnery time. Hold FIRE to shoot, and drag it to aim at the same time. Put the crosshair near a balloon and your gunner leads it for you. When time slows down, tap LOCK.',
+    'That\u2019s the basics. On real sorties fuel and ammo run out, so stock up at the depot. Keep practising, or tap PAUSE and End Lesson when you\u2019re ready.'],
+  ship:['Welcome aboard. Your LEFT THUMB steers: push up for the engines, left and right for the rudder. Sail through the glowing RING ahead.',
+    'Good. Ships turn slowly, so start turning early. Drag on the RIGHT side of the screen to look around and point the guns. Catch the next ring.',
+    'Pull the stick down to slow down and back up. You only turn well when you are moving. On to the next ring.',
+    'Last ring. Hold BOOST for full power. Stay away from shallow water near the beach.',
+    'Gunnery time. Hold FIRE to shoot, and drag it to aim at the same time. Put the crosshair near a balloon and your gunner leads it for you. When time slows down, tap LOCK.',
+    'That\u2019s the basics. Torpedoes only hit other ships. Keep practising, or tap PAUSE and End Lesson when you\u2019re ready.'] };
+let phoneTick = ()=>{};
+if(PHONE){
+  mouse.touch = true; $('lockHint3').textContent = 'TAP LOCK \u2014 HOMING ROUNDS';
+  { const g = document.createElement('span'), alt = $('fAlt'), air = alt.parentNode; g.className = 'agl'; while(alt.nextSibling) g.appendChild(alt.nextSibling); air.appendChild(g); }
+  const pad = document.createElement('div'); pad.id = 'pad'; $('hud').appendChild(pad);
+  pad.innerHTML = '<div class="pz"></div><div class="pb"><i></i></div>'
+    + [['fire',' ','Fire'],['ord','q','Rockets'],['boost','Shift','Boost'],['lock','f','Lock'],['up','w','Faster'],['down','s','Slower'],['jump',' ','Jump'],['drop','Shift','Drop'],['msl','m','Missile'],['cam','c','Camera'],['pause','p','Pause']]
+      .map(b=>'<button type="button" data-n="'+b[0]+'" data-k="'+b[1]+'">'+b[2]+'</button>').join('');
+  const press = (k, on)=>dispatchEvent(new KeyboardEvent(on?'keydown':'keyup', { key:k }));
+  const z = pad.querySelector('.pz'), base = pad.querySelector('.pb'), knob = base.firstChild, st = { id:null, x:0, y:0, dx:0, dy:0 };
+  const rest = ()=>{ st.id = null; st.dx = st.dy = 0; TP.mx = TP.my = 0; knob.style.transform = ''; base.style.left = base.style.top = ''; };
+  z.addEventListener('pointerdown', e=>{ e.preventDefault(); if(st.id!==null) return; st.id = e.pointerId; try{ z.setPointerCapture(st.id); }catch(x){} st.x = e.clientX; st.y = e.clientY; const r = pad.getBoundingClientRect(); base.style.left = (e.clientX-r.left)+'px'; base.style.top = (e.clientY-r.top)+'px'; });
+  z.addEventListener('pointermove', e=>{ if(e.pointerId!==st.id) return; let x = (e.clientX-st.x)/50, y = (e.clientY-st.y)/50; const m = Math.hypot(x,y); if(m>1){ x/=m; y/=m; } st.dx = x; st.dy = y; knob.style.transform = 'translate('+x*38+'px,'+y*38+'px)'; });
+  for(const n of ['pointerup','pointercancel','lostpointercapture']) z.addEventListener(n, e=>{ if(e.pointerId===st.id) rest(); });
+  const held = new Map();
+  const letGo = b=>{ if(!held.has(b)) return; held.delete(b); b.classList.remove('held'); press(b.dataset.k, false); };
+  pad.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); if(held.has(b)) return; try{ b.setPointerCapture(e.pointerId); }catch(x){} held.set(b, { id:e.pointerId, x:e.clientX, y:e.clientY }); b.classList.add('held'); press(b.dataset.k, true); });
+    /* on the ground, dragging a firing button also turns the gun */
+    b.addEventListener('pointermove', e=>{ const h = held.get(b); if(!h || h.id!==e.pointerId) return; if(look.want && (b.dataset.n==='fire'||b.dataset.n==='ord')){ look.yaw -= (e.clientX-h.x)*0.006; look.pitch = clamp(look.pitch-(e.clientY-h.y)*0.005, -1.45, 1.35); } h.x = e.clientX; h.y = e.clientY; });
+    for(const n of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(n, e=>{ const h = held.get(b); if(h && h.id===e.pointerId) letGo(b); });
+    b.addEventListener('contextmenu', e=>e.preventDefault());
+  });
+  let sig = '';
+  phoneTick = ()=>{
+    const on = mode==='flying' && S && S.plane, kind = !on ? '' : S.walk ? (S.walk.chute||S.walk.dive ? 'walk air' : 'walk') : isG(S.plane) ? 'ground' : 'plane';
+    const s = kind + (on && S.arena && S.arena.drill==='free' ? ' free' : '') + (on && S.plane.cls==='ship' ? ' ship' : '');
+    if(s!==sig){ sig = s; pad.className = s; [...held.keys()].forEach(letGo); if(!on) rest(); pad.querySelector('[data-n=ord]').textContent = S && S.plane && S.plane.cls==='ship' ? 'Torpedo' : 'Rockets'; }
+    if(!on) return;
+    if(kind==='plane'){ TP.mx = TP.my = 0; mouse.inside = true; mouse.x = W/2*(1+st.dx*0.86); mouse.y = H/2*(1+st.dy*0.86); }
+    else { const dead = v=>Math.abs(v)<0.16?0:v; TP.mx = dead(st.dx); TP.my = dead(st.dy); }
+  };
+}
 
 /* ============================================================
    START-UP: build the world once, then run
